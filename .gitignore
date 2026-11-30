@@ -5,3 +5,4 @@ build/
 .claude/
 *.xcodeproj/xcuserdata/
 README.fr.md
+CONTEXT-CLAUDE.md
