@@ -1,5 +1,6 @@
 # Dynamic Island for Mac
----This app is style in is Beta version, it will be updated with time
+---This app is style in is Beta version, it will be updated with time---
+
 A native macOS app that brings an iPhone-style **Dynamic Island** to any Mac, including Macs without a notch and external displays (TVs, monitors, an iPad in Sidecar). It sits at the top of the screen and turns into a music player, a timer, a notification center and a system dashboard.
 
 Written in Swift and SwiftUI, with no third-party dependencies. It builds with the Xcode Command Line Tools alone, so you don't need Xcode.
