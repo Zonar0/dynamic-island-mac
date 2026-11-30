@@ -1,0 +1,7 @@
+.DS_Store
+.build/
+build/
+.swiftpm/
+.claude/
+*.xcodeproj/xcuserdata/
+README.fr.md
