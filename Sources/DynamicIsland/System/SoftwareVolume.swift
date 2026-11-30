@@ -100,12 +100,12 @@ final class SoftwareVolume: @unchecked Sendable {
         switch Self.permissionStatus {
         case 0: go()
         case 1:
-            lastError = "Accès « Enregistrement audio » refusé."
+            lastError = L("Accès « Enregistrement audio » refusé.")
             completion(false)
         default:
             Self.requestPermission { granted in
                 if granted { go() } else {
-                    self.lastError = "Accès « Enregistrement audio » refusé."
+                    self.lastError = L("Accès « Enregistrement audio » refusé.")
                     completion(false)
                 }
             }
@@ -151,8 +151,8 @@ final class SoftwareVolume: @unchecked Sendable {
     // MARK: - Mise en place du tap
 
     private func startTap() -> Bool {
-        guard #available(macOS 14.2, *) else { lastError = "macOS 14.2 requis."; return false }
-        guard let outputUID = SystemVolume.defaultOutputUID else { lastError = "Sortie audio introuvable."; return false }
+        guard #available(macOS 14.2, *) else { lastError = L("macOS 14.2 requis."); return false }
+        guard let outputUID = SystemVolume.defaultOutputUID else { lastError = L("Sortie audio introuvable."); return false }
 
         // On exclut notre propre processus (sinon on capterait notre propre sortie).
         var excluded: [AudioObjectID] = []
@@ -164,7 +164,7 @@ final class SoftwareVolume: @unchecked Sendable {
         desc.muteBehavior = .mutedWhenTapped
         var tap = AudioObjectID(kAudioObjectUnknown)
         var err = AudioHardwareCreateProcessTap(desc, &tap)
-        guard err == noErr else { lastError = "Création du tap impossible (\(err))."; return false }
+        guard err == noErr else { lastError = L("Création du tap impossible ({0}).", err); return false }
         tapID = tap
 
         let aggDesc: [String: Any] = [
@@ -182,17 +182,17 @@ final class SoftwareVolume: @unchecked Sendable {
         ]
         var agg = AudioObjectID(kAudioObjectUnknown)
         err = AudioHardwareCreateAggregateDevice(aggDesc as CFDictionary, &agg)
-        guard err == noErr else { lastError = "Appareil agrégé impossible (\(err))."; stop(); return false }
+        guard err == noErr else { lastError = L("Appareil agrégé impossible ({0}).", err); stop(); return false }
         aggregateID = agg
 
         var procID: AudioDeviceIOProcID?
         err = AudioDeviceCreateIOProcIDWithBlock(&procID, agg, ioQueue) { [unowned self] _, inInput, _, outOutput, _ in
             self.render(input: inInput, output: outOutput)
         }
-        guard err == noErr, let procID else { lastError = "IOProc impossible (\(err))."; stop(); return false }
+        guard err == noErr, let procID else { lastError = L("IOProc impossible ({0}).", err); stop(); return false }
         ioProcID = procID
         err = AudioDeviceStart(agg, procID)
-        guard err == noErr else { lastError = "Démarrage audio impossible (\(err))."; stop(); return false }
+        guard err == noErr else { lastError = L("Démarrage audio impossible ({0}).", err); stop(); return false }
         activeDeviceUID = outputUID
         lastError = nil
         return true

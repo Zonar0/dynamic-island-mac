@@ -30,8 +30,8 @@ struct NowPlaying: Equatable {
 
     var sourceName: String {
         switch source {
-        case .spotify: return "Spotify"
-        case .youtube(let b): return "YouTube (\(b))"
+        case .spotify: return L("Spotify")
+        case .youtube(let b): return L("YouTube ({0})", b)
         case .system(_, let app, _): return app
         }
     }

@@ -28,7 +28,7 @@ final class Speaker {
         // Diagnostic local : « com.dynamicisland.debug.speak » fait parler l'île et journalise l'atténuation.
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.dynamicisland.debug.speak"), object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
-                Speaker.shared.speak(app: "Messages", title: "Test", body: "Ceci est un test de la lecture à voix haute avec la musique baissée.", force: true)
+                Speaker.shared.speak(app: L("Messages"), title: L("Test"), body: L("Ceci est un test de la lecture à voix haute avec la musique baissée."), force: true)
                 for t in [0.8, 7.0, 9.0] {
                     DispatchQueue.main.asyncAfter(deadline: .now() + t) {
                         let v = SoftwareVolume.shared
@@ -80,7 +80,7 @@ final class Speaker {
 
         let u = AVSpeechUtterance(string: text)
         let lang = AVSpeechSynthesisVoice.currentLanguageCode()
-        u.voice = AVSpeechSynthesisVoice(language: lang.hasPrefix("fr") ? lang : "fr-FR")
+        u.voice = AVSpeechSynthesisVoice(language: AVSpeechSynthesisVoice.currentLanguageCode())
         u.rate = Float(s.readAloudRate)
         u.volume = 1
 

@@ -102,7 +102,7 @@ final class IslandHub {
             if !firstBuild {
                 let preset = settings.preset(forScreen: name)?.name ?? "automatique"
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                    vm.showHUD(.message(title: "\(name) connecté", subtitle: "Taille : \(preset) · clic droit pour changer",
+                    vm.showHUD(.message(title: L("{0} connecté", name), subtitle: L("Taille : {0} · clic droit pour changer", preset),
                                         symbol: "display", color: .blue), value: 0, duration: 3.5)
                 }
             }

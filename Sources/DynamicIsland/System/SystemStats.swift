@@ -116,7 +116,7 @@ final class SystemStats: ObservableObject {
         }
         // 2. Écouteurs Bluetooth (AirPods, Beats…) : sélecteurs de batterie d'IOBluetooth.
         for d in (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? [] where d.isConnected() {
-            let name = d.name ?? "Appareil Bluetooth"
+            let name = d.name ?? L("Appareil Bluetooth")
             func val(_ sel: String) -> Int? {
                 guard d.responds(to: NSSelectorFromString(sel)) else { return nil }
                 let v = (d.value(forKey: sel) as? NSNumber)?.intValue ?? 0
@@ -127,7 +127,7 @@ final class SystemStats: ObservableObject {
                 let lvl = [left, right].compactMap { $0 }.min() ?? 0
                 out.append(AccessoryBattery(id: "bt-\(name)", name: name, level: lvl, symbol: "airpodspro"))
                 if let c = val("batteryPercentCase") {
-                    out.append(AccessoryBattery(id: "bt-\(name)-case", name: "Boîtier", level: c, symbol: "airpodsprochargingcase"))
+                    out.append(AccessoryBattery(id: "bt-\(name)-case", name: L("Boîtier"), level: c, symbol: "airpodsprochargingcase"))
                 }
             } else if let single = val("batteryPercentSingle") {
                 out.append(AccessoryBattery(id: "bt-\(name)", name: name, level: single, symbol: "headphones"))

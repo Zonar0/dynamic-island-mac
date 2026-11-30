@@ -114,7 +114,7 @@ struct AlertHUDView: View {
             } else if !alert.actions.isEmpty || alert.onReply != nil {
                 HStack(spacing: S(6)) {
                     if alert.onReply != nil {
-                        button(AlertAction(id: "reply", title: "Répondre", symbol: "arrowshape.turn.up.left.fill", role: .primary, keepsOpen: true) {
+                        button(AlertAction(id: "reply", title: L("Répondre"), symbol: "arrowshape.turn.up.left.fill", role: .primary, keepsOpen: true) {
                             replying.value = true
                             vm.holdHUD = true
                         })

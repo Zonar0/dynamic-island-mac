@@ -105,7 +105,7 @@ final class SpicetifyLink: ObservableObject {
             debugLog("playlists received: \((obj["items"] as? [Any])?.count ?? -1)")
             playlists = ((obj["items"] as? [[String: Any]]) ?? []).compactMap { d in
                 guard let uri = d["uri"] as? String else { return nil }
-                return PlaylistItem(id: uri, name: d["name"] as? String ?? "Playlist",
+                return PlaylistItem(id: uri, name: d["name"] as? String ?? L("Playlist"),
                                     image: (d["image"] as? String).flatMap(URL.init(string:)))
             }
             return
@@ -199,15 +199,15 @@ final class SpicetifyLink: ObservableObject {
     /// Copie l'extension, l'ajoute à la config Spicetify et réapplique Spicetify (Spotify redémarre).
     func installExtension() {
         guard let bin = Self.spicetifyBinary else {
-            installStatus = "Spicetify introuvable (attendu dans ~/.spicetify)."
+            installStatus = L("Spicetify introuvable (attendu dans ~/.spicetify).")
             return
         }
         guard let ext = Bundle.main.path(forResource: "dynamicIsland", ofType: "js") else {
-            installStatus = "Fichier de l'extension absent de l'app."
+            installStatus = L("Fichier de l'extension absent de l'app.")
             return
         }
         installing = true
-        installStatus = "Installation… Spotify va redémarrer."
+        installStatus = L("Installation… Spotify va redémarrer.")
         let dir = "\(NSHomeDirectory())/.config/spicetify/Extensions"
         let q = { (s: String) in "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
         // Après une mise à jour de Spotify, Spicetify doit refaire sa sauvegarde : on enchaîne les variantes.
@@ -231,13 +231,13 @@ final class SpicetifyLink: ObservableObject {
             Task { @MainActor in
                 self.installing = false
                 self.installStatus = ok
-                    ? "Extension installée ✓ — elle se connecte dès que Spotify a redémarré."
-                    : "Échec : " + Self.stripANSI(log).split(separator: "\n").suffix(2).joined(separator: " ")
+                    ? L("Extension installée ✓ — elle se connecte dès que Spotify a redémarré.")
+                    : L("Échec : ") + Self.stripANSI(log).split(separator: "\n").suffix(2).joined(separator: " ")
             }
         }
         do { try p.run() } catch {
             installing = false
-            installStatus = "Impossible de lancer Spicetify : \(error.localizedDescription)"
+            installStatus = L("Impossible de lancer Spicetify : {0}", error.localizedDescription)
         }
     }
 }

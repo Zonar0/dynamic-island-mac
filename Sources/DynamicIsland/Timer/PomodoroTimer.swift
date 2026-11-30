@@ -8,9 +8,9 @@ final class PomodoroTimer: ObservableObject {
         case pomodoro, countdown, stopwatch
         var label: String {
             switch self {
-            case .pomodoro: return "Pomodoro"
-            case .countdown: return "Minuteur"
-            case .stopwatch: return "Chrono"
+            case .pomodoro: return L("Pomodoro")
+            case .countdown: return L("Minuteur")
+            case .stopwatch: return L("Chrono")
             }
         }
         var symbol: String {
@@ -27,9 +27,9 @@ final class PomodoroTimer: ObservableObject {
 
         var label: String {
             switch self {
-            case .work: return "Concentration"
-            case .shortBreak: return "Pause courte"
-            case .longBreak: return "Pause longue"
+            case .work: return L("Concentration")
+            case .shortBreak: return L("Pause courte")
+            case .longBreak: return L("Pause longue")
             }
         }
         var symbol: String {

@@ -42,10 +42,10 @@ final class PowerState: ObservableObject {
     var timeText: String? {
         guard hasBattery else { return nil }
         if onAC {
-            if level >= 100 || (!charging && level >= 79) { return charging ? nil : "Charge en pause" }
-            return minutesToFull.map { "Plein dans \(Self.format(minutes: $0))" } ?? "Calcul…"
+            if level >= 100 || (!charging && level >= 79) { return charging ? nil : L("Charge en pause") }
+            return minutesToFull.map { L("Plein dans {0}", Self.format(minutes: $0)) } ?? L("Calcul…")
         }
-        return minutesToEmpty.map { "\(Self.format(minutes: $0)) restantes" } ?? "Calcul…"
+        return minutesToEmpty.map { "\(Self.format(minutes: $0)) restantes" } ?? L("Calcul…")
     }
 }
 
@@ -179,7 +179,7 @@ final class BluetoothMonitor: NSObject {
         device.register(forDisconnectNotification: self, selector: #selector(disconnected(_:device:)))
         // Au lancement, macOS signale tous les appareils déjà connectés : on les ignore.
         guard Date().timeIntervalSince(startDate) > 4 else { return }
-        let name = device.name ?? "Appareil Bluetooth"
+        let name = device.name ?? L("Appareil Bluetooth")
         switch Self.kind(of: device) {
         case .phone, .other:
             onPhoneConnect?(name)
@@ -200,7 +200,7 @@ final class BluetoothMonitor: NSObject {
     @objc private func disconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         note.unregister()
         guard Self.kind(of: device) == .accessory else { return }
-        onDisconnect?(device.name ?? "Appareil Bluetooth")
+        onDisconnect?(device.name ?? L("Appareil Bluetooth"))
     }
 
     static func kind(of device: IOBluetoothDevice) -> Kind {
@@ -251,8 +251,8 @@ final class BluetoothMonitor: NSObject {
             var parts: [String] = []
             if let l = info["device_batteryLevelLeft"] as? String { parts.append("G \(l)") }
             if let r = info["device_batteryLevelRight"] as? String { parts.append("D \(r)") }
-            if let c = info["device_batteryLevelCase"] as? String { parts.append("Boîtier \(c)") }
-            if parts.isEmpty, let m = info["device_batteryLevelMain"] as? String { parts.append("Batterie \(m)") }
+            if let c = info["device_batteryLevelCase"] as? String { parts.append(L("Boîtier {0}", c)) }
+            if parts.isEmpty, let m = info["device_batteryLevelMain"] as? String { parts.append(L("Batterie {0}", m)) }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }
         return nil
@@ -316,17 +316,17 @@ final class CalendarMonitor: ObservableObject {
         let events = store.events(matching: predicate)
             .filter { !$0.isAllDay && $0.startDate > now.addingTimeInterval(-60) }
             .sorted { $0.startDate < $1.startDate }
-        nextEvent = events.first.map { ($0.title ?? "Événement", $0.startDate) }
+        nextEvent = events.first.map { ($0.title ?? L("Événement"), $0.startDate) }
 
         for e in events {
             let minutes = e.startDate.timeIntervalSince(now) / 60
             let id = (e.eventIdentifier ?? e.title ?? "") + "\(e.startDate.timeIntervalSince1970)"
             if minutes <= Double(lead) && minutes > 1, !notified.contains(id + "lead") {
                 notified.insert(id + "lead")
-                onReminder?(e.title ?? "Événement", e.startDate, Int(minutes.rounded()))
+                onReminder?(e.title ?? L("Événement"), e.startDate, Int(minutes.rounded()))
             } else if minutes <= 1 && minutes > -1, !notified.contains(id + "now") {
                 notified.insert(id + "now")
-                onReminder?(e.title ?? "Événement", e.startDate, 0)
+                onReminder?(e.title ?? L("Événement"), e.startDate, 0)
             }
         }
         if notified.count > 500 { notified.removeAll() }

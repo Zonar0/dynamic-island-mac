@@ -45,7 +45,7 @@ final class Updater: ObservableObject {
         }
         let newer = (Int64(build) ?? 0) > (Int64(currentBuild) ?? 0)
         availableBuild = newer ? build : nil
-        status = newer ? "Build \(build) disponible." : "À jour (build \(currentBuild))."
+        status = newer ? L("Build {0} disponible.", build) : L("À jour (build {0}).", currentBuild)
         if newer && autoInstall { installAvailable() }
         return newer
     }
@@ -53,7 +53,7 @@ final class Updater: ObservableObject {
     func installAvailable() {
         guard let source = candidateURL else { return }
         let destination = URL(fileURLWithPath: Bundle.main.bundlePath)
-        status = "Installation et redémarrage…"
+        status = L("Installation et redémarrage…")
         onWillRestart?()
         // Script détaché : attend la fermeture de l'app, remplace le bundle puis relance.
         let pid = ProcessInfo.processInfo.processIdentifier
@@ -71,7 +71,7 @@ final class Updater: ObservableObject {
     func rebuildFromSources() {
         guard let dir = sourceDirectory, !isBuilding else { return }
         isBuilding = true
-        status = "Compilation en cours… (1 à 2 min)"
+        status = L("Compilation en cours… (1 à 2 min)")
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/zsh")
         p.arguments = ["-lc", "cd \(Self.q(dir)) && ./build.sh"]
@@ -84,16 +84,16 @@ final class Updater: ObservableObject {
             Task { @MainActor in
                 self.isBuilding = false
                 if ok {
-                    if !self.check(autoInstall: true) { self.status = "Compilé — déjà à jour." }
+                    if !self.check(autoInstall: true) { self.status = L("Compilé — déjà à jour.") }
                 } else {
                     let tail = log.split(separator: "\n").suffix(3).joined(separator: " ")
-                    self.status = "Échec de compilation : \(tail)"
+                    self.status = L("Échec de compilation : {0}", tail)
                 }
             }
         }
         do { try p.run() } catch {
             isBuilding = false
-            status = "Impossible de lancer build.sh : \(error.localizedDescription)"
+            status = L("Impossible de lancer build.sh : {0}", error.localizedDescription)
         }
     }
 

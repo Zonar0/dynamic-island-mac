@@ -204,18 +204,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         ScreenshotMonitor.shared.onScreenshot = { [weak self] url in
             guard let self, self.settings.screenshotPreview else { return }
-            var a = IslandAlert(id: "shot-\(url.path)", title: "Capture d'écran", subtitle: "Glissez la vignette vers une app",
+            var a = IslandAlert(id: "shot-\(url.path)", title: L("Capture d'écran"), subtitle: L("Glissez la vignette vers une app"),
                                 symbol: "camera.viewfinder", color: .white, fileURL: url,
                                 actions: [
-                                    AlertAction(id: "open", title: "Ouvrir", symbol: "eye") { NSWorkspace.shared.open(url) },
-                                    AlertAction(id: "copy", title: "Copier", symbol: "doc.on.doc") {
+                                    AlertAction(id: "open", title: L("Ouvrir"), symbol: "eye") { NSWorkspace.shared.open(url) },
+                                    AlertAction(id: "copy", title: L("Copier"), symbol: "doc.on.doc") {
                                         if let img = NSImage(contentsOf: url) {
                                             NSPasteboard.general.clearContents()
                                             NSPasteboard.general.writeObjects([img])
                                         }
                                     },
-                                    AlertAction(id: "shelf", title: "Étagère", symbol: "tray.and.arrow.down") { ShelfStore.shared.add([url]) },
-                                    AlertAction(id: "finder", title: "Finder", symbol: "folder") {
+                                    AlertAction(id: "shelf", title: L("Étagère"), symbol: "tray.and.arrow.down") { ShelfStore.shared.add([url]) },
+                                    AlertAction(id: "finder", title: L("Finder"), symbol: "folder") {
                                         NSWorkspace.shared.activateFileViewerSelecting([url])
                                     },
                                 ])
@@ -224,11 +224,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         DownloadMonitor.shared.onAirDrop = { [weak self] url in
             guard let self, self.settings.airdropAlerts else { return }
-            var a = IslandAlert(id: "airdrop-\(url.path)", title: "Reçu par AirDrop", subtitle: url.lastPathComponent,
+            var a = IslandAlert(id: "airdrop-\(url.path)", title: L("Reçu par AirDrop"), subtitle: url.lastPathComponent,
                                 symbol: "airplayaudio", color: .blue,
                                 actions: [
-                                    AlertAction(id: "open", title: "Ouvrir", symbol: "arrow.up.forward.app", role: .primary) { NSWorkspace.shared.open(url) },
-                                    AlertAction(id: "finder", title: "Afficher dans le Finder", symbol: "folder") {
+                                    AlertAction(id: "open", title: L("Ouvrir"), symbol: "arrow.up.forward.app", role: .primary) { NSWorkspace.shared.open(url) },
+                                    AlertAction(id: "finder", title: L("Afficher dans le Finder"), symbol: "folder") {
                                         NSWorkspace.shared.activateFileViewerSelecting([url])
                                     },
                                 ])
@@ -237,8 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         CapsLockMonitor.shared.onChange = { [weak self] on in
             guard let self, self.settings.capsLockIndicator else { return }
-            self.vm.showHUD(.message(title: on ? "Verrouillage majuscule activé" : "Verrouillage majuscule désactivé",
-                                     subtitle: on ? "LES LETTRES SONT EN MAJUSCULES" : "Minuscules",
+            self.vm.showHUD(.message(title: on ? L("Verrouillage majuscule activé") : L("Verrouillage majuscule désactivé"),
+                                     subtitle: on ? L("LES LETTRES SONT EN MAJUSCULES") : L("Minuscules"),
                                      symbol: on ? "capslock.fill" : "capslock", color: on ? .green : .white), value: 0, duration: 1.6)
         }
         settings.$screenshotPreview.dropFirst().sink { on in
@@ -252,22 +252,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         DownloadMonitor.shared.onFinished = { [weak self] name in
             guard let self, self.settings.downloadsActivity else { return }
-            self.vm.showHUD(.message(title: "Téléchargement terminé", subtitle: name,
+            self.vm.showHUD(.message(title: L("Téléchargement terminé"), subtitle: name,
                                      symbol: "arrow.down.circle.fill", color: .blue), value: 0, duration: 3)
         }
         NetworkMonitor.shared.onEvent = { [weak self] event in
             guard let self, self.settings.networkAlerts else { return }
             switch event {
             case .wifi(let name):
-                self.vm.showHUD(.message(title: "Wi-Fi connecté", subtitle: name ?? "Réseau Wi-Fi",
+                self.vm.showHUD(.message(title: L("Wi-Fi connecté"), subtitle: name ?? L("Réseau Wi-Fi"),
                                          symbol: "wifi", color: .blue), value: 0, duration: 2.5)
             case .vpn(let on):
-                self.vm.showHUD(.message(title: on ? "VPN connecté" : "VPN déconnecté",
-                                         subtitle: on ? "Connexion chiffrée active" : "Connexion directe",
+                self.vm.showHUD(.message(title: on ? L("VPN connecté") : L("VPN déconnecté"),
+                                         subtitle: on ? L("Connexion chiffrée active") : L("Connexion directe"),
                                          symbol: on ? "lock.shield.fill" : "lock.open.fill", color: on ? .green : .orange),
                                 value: 0, duration: 2.5)
             case .offline:
-                self.vm.showHUD(.message(title: "Hors ligne", subtitle: "Aucune connexion Internet",
+                self.vm.showHUD(.message(title: L("Hors ligne"), subtitle: L("Aucune connexion Internet"),
                                          symbol: "wifi.slash", color: .red), value: 0, duration: 2.5)
             }
         }
@@ -275,8 +275,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] name in
                 guard let self, self.settings.focusIndicator else { return }
-                self.vm.showHUD(.message(title: name == nil ? "Concentration désactivée" : "Concentration activée",
-                                         subtitle: name ?? "Notifications réactivées",
+                self.vm.showHUD(.message(title: name == nil ? L("Concentration désactivée") : L("Concentration activée"),
+                                         subtitle: name ?? L("Notifications réactivées"),
                                          symbol: name == nil ? "moon" : "moon.fill",
                                          color: Color(red: 0.62, green: 0.52, blue: 1)), value: 0, duration: 2.5)
             }
@@ -303,15 +303,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if b.isCall {
             let id = b.id
             let alert = IslandAlert(
-                id: id, title: b.title.isEmpty ? "Appel entrant" : b.title,
-                subtitle: b.body.isEmpty ? (b.app.isEmpty ? "Appel" : b.app) : b.body,
+                id: id, title: b.title.isEmpty ? L("Appel entrant") : b.title,
+                subtitle: b.body.isEmpty ? (b.app.isEmpty ? L("Appel") : b.app) : b.body,
                 symbol: "phone.fill", color: .green, appName: appName,
                 actions: [
-                    AlertAction(id: "decline", title: "Refuser", symbol: "phone.down.fill", role: .decline) {
+                    AlertAction(id: "decline", title: L("Refuser"), symbol: "phone.down.fill", role: .decline) {
                         NotificationMirror.shared.performCallAction(id: id, matching: ["refuser", "decline", "raccrocher"])
                     },
-                    AlertAction(id: "accept", title: "Accepter", symbol: "phone.fill", role: .accept) {
-                        NotificationMirror.shared.performCallAction(id: id, matching: ["accepter", "accept", "décrocher", "answer"])
+                    AlertAction(id: "accept", title: L("Accepter"), symbol: "phone.fill", role: .accept) {
+                        NotificationMirror.shared.performCallAction(id: id, matching: ["accepter", "accept", L("décrocher"), "answer"])
                     },
                 ])
             vm.showHUD(.alert(alert), value: 0, duration: 40)
@@ -327,7 +327,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 MessagesBridge.reply(to: sender, text: text) { ok, error in
                     DispatchQueue.main.async {
                         MainActor.assumeIsolated {
-                            self?.vm.showHUD(.message(title: ok ? "Message envoyé" : "Message non envoyé",
+                            self?.vm.showHUD(.message(title: ok ? L("Message envoyé") : L("Message non envoyé"),
                                                       subtitle: ok ? "À \(sender)" : (error ?? ""),
                                                       symbol: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
                                                       color: ok ? .green : .orange), value: 0, duration: 2.5)
@@ -434,8 +434,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         vm.showHUD(.volume(muted: target == 0), value: Double(target))
         soft.setLevel(target) { [weak self] ok in
             guard let self, !ok else { return }
-            self.vm.showHUD(.message(title: "Volume logiciel indisponible",
-                                     subtitle: soft.lastError ?? "Autorisez « Enregistrement audio » dans Réglages Système",
+            self.vm.showHUD(.message(title: L("Volume logiciel indisponible"),
+                                     subtitle: soft.lastError ?? L("Autorisez « Enregistrement audio » dans Réglages Système"),
                                      symbol: "speaker.slash.fill", color: .orange),
                             value: 0, duration: 3)
         }
@@ -457,8 +457,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func showVolumeUnavailable() {
-        vm.showHUD(.message(title: "Volume non réglable depuis le Mac",
-                            subtitle: "\(SystemVolume.deviceName) (HDMI) : utilisez sa télécommande",
+        vm.showHUD(.message(title: L("Volume non réglable depuis le Mac"),
+                            subtitle: L("{0} (HDMI) : utilisez sa télécommande", SystemVolume.deviceName),
                             symbol: "speaker.slash.fill", color: .orange),
                    value: 0, duration: 2.2)
     }
@@ -478,20 +478,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 switch event {
                 case let .reached80(level):
                     guard self.settings.chargeLimitAlert else { return }
-                    self.vm.showHUD(.message(title: "Batterie à \(level) %",
-                                             subtitle: "Vous pouvez débrancher : rester entre 20 et 80 % préserve la batterie",
+                    self.vm.showHUD(.message(title: L("Batterie à {0} %", level),
+                                             subtitle: L("Vous pouvez débrancher : rester entre 20 et 80 % préserve la batterie"),
                                              symbol: "battery.75percent", color: .green), value: 0, duration: 4.5)
                 case let .plugged(level, charging):
                     // L'estimation « plein dans … » n'est disponible qu'après quelques secondes.
-                    let eta = PowerState.shared.minutesToFull.map { " · plein dans \(PowerState.format(minutes: $0))" } ?? ""
-                    self.vm.showHUD(.message(title: charging ? "En charge" : "Branché", subtitle: "Batterie à \(level) %\(eta)",
+                    let eta = PowerState.shared.minutesToFull.map { L(" · plein dans {0}", PowerState.format(minutes: $0)) } ?? ""
+                    self.vm.showHUD(.message(title: charging ? L("En charge") : L("Branché"), subtitle: L("Batterie à {0} %{1}", level, eta),
                                              symbol: "battery.100percent.bolt", color: .green), value: 0, duration: 2.5)
                 case let .unplugged(level):
-                    let left = PowerState.shared.minutesToEmpty.map { " · environ \(PowerState.format(minutes: $0))" } ?? ""
-                    self.vm.showHUD(.message(title: "Sur batterie", subtitle: "\(level) % restants\(left)",
+                    let left = PowerState.shared.minutesToEmpty.map { L(" · environ {0}", PowerState.format(minutes: $0)) } ?? ""
+                    self.vm.showHUD(.message(title: L("Sur batterie"), subtitle: "\(level) % restants\(left)",
                                              symbol: Self.batterySymbol(level), color: .white), value: 0, duration: 2.5)
                 case let .low(level):
-                    self.vm.showHUD(.message(title: "Batterie faible",
+                    self.vm.showHUD(.message(title: L("Batterie faible"),
                                              subtitle: LowPowerMode.shared.isOn ? "\(level) % — branchez le chargeur"
                                                  : "\(level) % — branchez le chargeur ou activez l'économie (onglet Système)",
                                              symbol: level <= 10 ? "battery.0percent" : "battery.25percent",
@@ -506,11 +506,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             MainActor.assumeIsolated {
                 AirPodsController.shared.refresh()
                 guard let self, self.settings.bluetoothAlerts else { return }
-                var subtitle = c.battery ?? "Bluetooth"
+                var subtitle = c.battery ?? L("Bluetooth")
                 if let mode = AirPodsController.shared.mode, AirPodsController.shared.deviceName == c.name {
                     subtitle += " · \(mode.label)"
                 }
-                self.vm.showHUD(.message(title: "\(c.name) connecté", subtitle: subtitle,
+                self.vm.showHUD(.message(title: L("{0} connecté", c.name), subtitle: subtitle,
                                          symbol: c.symbol, color: .white), value: 0, duration: 3.5)
             }
         }
@@ -518,7 +518,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             MainActor.assumeIsolated {
                 AirPodsController.shared.refresh()
                 guard let self, self.settings.bluetoothAlerts else { return }
-                self.vm.showHUD(.message(title: "\(name) déconnecté", subtitle: "Bluetooth",
+                self.vm.showHUD(.message(title: L("{0} déconnecté", name), subtitle: L("Bluetooth"),
                                          symbol: "antenna.radiowaves.left.and.right.slash", color: .white.opacity(0.7)), value: 0, duration: 2)
             }
         }
@@ -532,12 +532,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hotspot.onChange = { [weak self] connected, name in
             guard let self, self.settings.bluetoothAlerts else { return }
             if connected {
-                self.vm.showHUD(.message(title: "Partage de connexion",
-                                         subtitle: name.map { "Connecté à « \($0) »" } ?? "Connecté au partage de connexion de l'iPhone",
+                self.vm.showHUD(.message(title: L("Partage de connexion"),
+                                         subtitle: name.map { L("Connecté à « {0} »", $0) } ?? L("Connecté au partage de connexion de l'iPhone"),
                                          symbol: "personalhotspot", color: Color(red: 0.3, green: 0.85, blue: 0.45)),
                                 value: 0, duration: 3)
             } else {
-                self.vm.showHUD(.message(title: "Partage de connexion terminé", subtitle: name ?? "Wi-Fi",
+                self.vm.showHUD(.message(title: L("Partage de connexion terminé"), subtitle: name ?? L("Wi-Fi"),
                                          symbol: "personalhotspot.slash", color: .white.opacity(0.7)),
                                 value: 0, duration: 2.2)
             }
@@ -551,7 +551,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let f = DateFormatter()
             f.dateFormat = "HH:mm"
             self.vm.showHUD(.message(title: title,
-                                     subtitle: minutes > 0 ? "Dans \(minutes) min · \(f.string(from: start))" : "Commence maintenant",
+                                     subtitle: minutes > 0 ? L("Dans {0} min · {1}", minutes, f.string(from: start)) : L("Commence maintenant"),
                                      symbol: "calendar", color: Color(red: 1, green: 0.35, blue: 0.35)),
                             value: 0, duration: 5)
             if minutes == 0, self.settings.timerSound { NSSound(named: "Ping")?.play() }
@@ -571,7 +571,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func countdownCompleted(_ minutes: Int) {
         if settings.timerSound { NSSound(named: "Glass")?.play() }
-        vm.showHUD(.message(title: "Minuteur terminé ⏰", subtitle: "\(minutes) min écoulée\(minutes > 1 ? "s" : "")",
+        vm.showHUD(.message(title: L("Minuteur terminé ⏰"), subtitle: L("{0} min écoulée{1}", minutes, minutes > 1 ? "s" : ""),
                             symbol: "hourglass", color: PomodoroTimer.countdownColor), value: 0, duration: 6)
     }
 
@@ -581,10 +581,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settings.timerSound { NSSound(named: old == .work ? "Glass" : "Hero")?.play() }
         let minutes = pomodoro.duration(for: next) / 60
         let task = pomodoro.taskName.trimmingCharacters(in: .whitespaces)
-        let title = old == .work ? (task.isEmpty ? "Session terminée 🎉" : "« \(task) » : session terminée 🎉") : "Pause terminée"
+        let title = old == .work ? (task.isEmpty ? L("Session terminée 🎉") : L("« {0} » : session terminée 🎉", task)) : L("Pause terminée")
         let subtitle = next == .work
-            ? "Au travail : \(minutes) min de concentration"
-            : "\(next.label) : \(minutes) min"
+            ? L("Au travail : {0} min de concentration", minutes)
+            : L("{0} : {1} min", next.label, minutes)
         vm.showHUD(.message(title: title, subtitle: subtitle, symbol: next.symbol, color: next.color), value: 0, duration: 5)
     }
 
@@ -594,7 +594,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settings.showMenuBarIcon {
             if statusItem == nil {
                 let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-                item.button?.image = NSImage(systemSymbolName: "capsule.fill", accessibilityDescription: "Dynamic Island")
+                item.button?.image = NSImage(systemSymbolName: "capsule.fill", accessibilityDescription: L("Dynamic Island"))
                 let menu = NSMenu()
                 menu.delegate = self
                 item.menu = menu
@@ -608,13 +608,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let header = NSMenuItem(title: "Dynamic Island", action: nil, keyEquivalent: "")
+        let header = NSMenuItem(title: L("Dynamic Island"), action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
         menu.addItem(.separator())
 
         for style in IslandStyle.allCases {
-            let item = NSMenuItem(title: "Style \(style.label)", action: #selector(selectStyle(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: L("Style {0}", style.label), action: #selector(selectStyle(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = style.rawValue
             item.state = settings.style == style ? .on : .off
@@ -622,16 +622,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
 
-        let timer = NSMenuItem(title: pomodoro.isRunning ? "Mettre le minuteur en pause" : "Démarrer le minuteur",
+        let timer = NSMenuItem(title: pomodoro.isRunning ? L("Mettre le minuteur en pause") : L("Démarrer le minuteur"),
                                action: #selector(toggleTimer), keyEquivalent: "")
         timer.target = self
         menu.addItem(timer)
         menu.addItem(.separator())
 
-        let prefs = NSMenuItem(title: "Réglages…", action: #selector(openSettingsAction), keyEquivalent: ",")
+        let prefs = NSMenuItem(title: L("Réglages…"), action: #selector(openSettingsAction), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(prefs)
-        let quit = NSMenuItem(title: "Quitter Dynamic Island", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L("Quitter Dynamic Island"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
     }
 
@@ -651,7 +651,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                     keysActive: { [weak self] in self?.keys.isActive ?? false })
             let hc = NSHostingController(rootView: view)
             let w = NSWindow(contentViewController: hc)
-            w.title = "Réglages — Dynamic Island"
+            w.title = L("Réglages — Dynamic Island")
             // Barre de titre intégrée : la barre latérale monte jusqu'en haut (comme les Réglages Système).
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true

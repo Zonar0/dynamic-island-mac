@@ -31,7 +31,7 @@ struct LiveActivityIcons: View {
                     Image(systemName: "moon.fill")
                         .font(.system(size: max(10, height * 0.38), weight: .semibold))
                         .foregroundStyle(Color(red: 0.62, green: 0.52, blue: 1))
-                        .help("Concentration : \(FocusMonitor.shared.activeName ?? "active")")
+                        .help(L("Concentration : {0}", FocusMonitor.shared.activeName ?? "active"))
                 }
             }
         }
@@ -94,21 +94,21 @@ struct SystemPanel: View {
     var body: some View {
         VStack(spacing: S(8)) {
             HStack(spacing: S(8)) {
-                Gauge(title: "CPU", value: stats.cpu, text: "\(Int((stats.cpu * 100).rounded())) %", color: .cyan, symbol: "cpu")
-                Gauge(title: "Mémoire", value: stats.memoryPressure,
-                      text: String(format: "%.1f Go", stats.memoryUsed / 1_073_741_824), color: .purple, symbol: "memorychip")
-                Gauge(title: "Temp.", value: min(1, max(0, ((stats.cpuTemp ?? 0) - 30) / 70)),
+                Gauge(title: L("CPU"), value: stats.cpu, text: "\(Int((stats.cpu * 100).rounded())) %", color: .cyan, symbol: "cpu")
+                Gauge(title: L("Mémoire"), value: stats.memoryPressure,
+                      text: L("{0} Go", String(format: "%.1f", stats.memoryUsed / 1_073_741_824)), color: .purple, symbol: "memorychip")
+                Gauge(title: L("Temp."), value: min(1, max(0, ((stats.cpuTemp ?? 0) - 30) / 70)),
                       text: stats.cpuTemp.map { "\(Int($0.rounded())) °C" } ?? "—", color: tempColor, symbol: "thermometer.medium")
                 if power.hasBattery {
                     Gauge(title: batteryHelp, value: Double(power.level) / 100, text: batteryText,
                           color: power.onAC ? .green : (power.level <= 20 ? .red : (power.level <= 40 ? .orange : .green)),
                           symbol: power.onAC ? "bolt.fill" : "battery.75percent",
-                          detail: power.health.map { "Santé \($0) %" })
+                          detail: power.health.map { L("Santé {0} %", $0) })
                 }
                 VStack(alignment: .leading, spacing: S(3)) {
                     Label(NetworkMonitor.format(net.downBps), systemImage: "arrow.down")
                     Label(NetworkMonitor.format(net.upBps), systemImage: "arrow.up")
-                    Label(net.vpnActive ? "VPN actif" : (net.wifiName ?? "Réseau"),
+                    Label(net.vpnActive ? L("VPN actif") : (net.wifiName ?? L("Réseau")),
                           systemImage: net.vpnActive ? "lock.shield.fill" : "wifi")
                         .foregroundStyle(net.vpnActive ? Color.green : .white.opacity(0.6))
                 }
@@ -122,7 +122,7 @@ struct SystemPanel: View {
 
             HStack(spacing: S(6)) {
                 Button { focus.openMenu() } label: {
-                    Label(focus.activeName ?? "Concentration", systemImage: focus.activeName == nil ? "moon" : "moon.fill")
+                    Label(focus.activeName ?? L("Concentration"), systemImage: focus.activeName == nil ? "moon" : "moon.fill")
                         .font(.system(size: S(10.5), weight: .semibold))
                         .foregroundStyle(focus.activeName == nil ? .white.opacity(0.75) : Color(red: 0.62, green: 0.52, blue: 1))
                         .padding(.horizontal, S(8)).padding(.vertical, S(4))
@@ -133,7 +133,7 @@ struct SystemPanel: View {
                 .help("Changer de mode Concentration")
                 if power.hasBattery {
                     Button { lowPower.toggle() } label: {
-                        Label(lowPower.isOn ? "Économie : oui" : "Économie", systemImage: lowPower.isOn ? "leaf.fill" : "leaf")
+                        Label(lowPower.isOn ? L("Économie : oui") : L("Économie"), systemImage: lowPower.isOn ? "leaf.fill" : "leaf")
                             .font(.system(size: S(10.5), weight: .semibold))
                             .foregroundStyle(lowPower.isOn ? Color.yellow : .white.opacity(0.75))
                             .padding(.horizontal, S(8)).padding(.vertical, S(4))
@@ -141,10 +141,10 @@ struct SystemPanel: View {
                             .lineLimit(1)
                     }
                     .buttonStyle(PressableStyle())
-                    .help(lowPower.isOn ? "Désactiver le mode économie d'énergie" : "Activer le mode économie d'énergie")
+                    .help(lowPower.isOn ? L("Désactiver le mode économie d'énergie") : L("Activer le mode économie d'énergie"))
                 }
-                if privacy.cameraActive { chip("Caméra", "video.fill", .green) }
-                if privacy.micActive { chip("Micro", "mic.fill", .orange) }
+                if privacy.cameraActive { chip(L("Caméra"), "video.fill", .green) }
+                if privacy.micActive { chip(L("Micro"), "mic.fill", .orange) }
                 Spacer(minLength: S(2))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: S(8)) {
@@ -190,7 +190,7 @@ struct SystemPanel: View {
     private var batteryHelp: String {
         var parts = ["Batterie \(power.level) %"]
         if let t = power.timeText { parts.append(t) }
-        if let h = power.health { parts.append("santé \(h) %") }
+        if let h = power.health { parts.append(L("santé {0} %", h)) }
         if let c = power.cycles { parts.append("\(c) cycles") }
         return parts.joined(separator: " · ")
     }

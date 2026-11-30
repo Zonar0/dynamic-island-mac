@@ -417,20 +417,20 @@ final class MediaManager: ObservableObject {
 
     func refreshQueue() {
         guard let c = current, c.source == .spotify else {
-            upNext = []; queueMessage = "File d'attente disponible avec Spotify uniquement."
+            upNext = []; queueMessage = L("File d'attente disponible avec Spotify uniquement.")
             return
         }
-        guard api.isConnected else { upNext = []; queueMessage = "Connectez Spotify dans les réglages."; return }
-        if api.needsReconnectForQueue { queueMessage = "Reconnectez Spotify (nouvelle autorisation requise)." }
+        guard api.isConnected else { upNext = []; queueMessage = L("Connectez Spotify dans les réglages."); return }
+        if api.needsReconnectForQueue { queueMessage = L("Reconnectez Spotify (nouvelle autorisation requise).") }
         Task {
             do {
                 let q = try await api.queue()
                 upNext = q
-                queueMessage = q.isEmpty ? "File d'attente vide." : nil
+                queueMessage = q.isEmpty ? L("File d'attente vide.") : nil
             } catch SpotifyAPIError.http(let code, _) where code == 401 || code == 403 {
-                queueMessage = "Reconnectez Spotify (Réglages › Média) pour autoriser la file d'attente."
+                queueMessage = L("Reconnectez Spotify (Réglages › Média) pour autoriser la file d'attente.")
             } catch {
-                queueMessage = "File indisponible : \(error.localizedDescription)"
+                queueMessage = L("File indisponible : {0}", error.localizedDescription)
             }
         }
     }
@@ -485,7 +485,7 @@ final class MediaManager: ObservableObject {
     func addCurrent(toPlaylist p: SpicetifyLink.PlaylistItem) {
         guard let c = current, c.source == .spotify else { return }
         link.onAdded = { [weak self] ok, _ in
-            self?.flash(ok ? "Ajouté à « \(p.name) »" : "Impossible d'ajouter à « \(p.name) »")
+            self?.flash(ok ? L("Ajouté à « {0} »", p.name) : L("Impossible d'ajouter à « {0} »", p.name))
         }
         link.add(track: c.id, toPlaylist: p.id)
     }
@@ -526,7 +526,7 @@ final class MediaManager: ObservableObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
                     MainActor.assumeIsolated {
                         guard let self, self.shuffle != .smart else { return }
-                        self.flash("Lecture aléatoire intelligente indisponible pour ce contenu")
+                        self.flash(L("Lecture aléatoire intelligente indisponible pour ce contenu"))
                     }
                 }
             }
@@ -534,7 +534,7 @@ final class MediaManager: ObservableObject {
         }
         // Sans l'extension : aléatoire simple uniquement (AppleScript).
         let target: ShuffleMode = next == .smart ? .off : next
-        if next == .smart { flash("Aléatoire intelligent : installez l'extension Spicetify (Réglages › Média)") }
+        if next == .smart { flash(L("Aléatoire intelligent : installez l'extension Spicetify (Réglages › Média)")) }
         shuffle = target
         modesBusy = true
         let modes = self.modes
@@ -570,7 +570,7 @@ final class MediaManager: ObservableObject {
             return
         }
         let target: RepeatMode = next == .track ? .off : next
-        if next == .track { flash("Répéter le titre : installez l'extension Spicetify (Réglages › Média)") }
+        if next == .track { flash(L("Répéter le titre : installez l'extension Spicetify (Réglages › Média)")) }
         repeatMode = target
         modesBusy = true
         let modes = self.modes
@@ -626,7 +626,7 @@ final class MediaManager: ObservableObject {
     func toggleLike() {
         guard let c = current, c.canBeLiked else { return }
         guard api.isConnected else {
-            flash("Connectez Spotify dans les réglages")
+            flash(L("Connectez Spotify dans les réglages"))
             onNeedsSpotifyLogin()
             return
         }
@@ -637,11 +637,11 @@ final class MediaManager: ObservableObject {
         Task {
             do {
                 try await api.setSaved(uri, saved: newValue)
-                flash(newValue ? "Ajouté aux Titres likés" : "Retiré des Titres likés")
+                flash(newValue ? L("Ajouté aux Titres likés") : L("Retiré des Titres likés"))
             } catch {
                 likedCache[uri] = !newValue
                 if current?.id == uri { isLiked = !newValue }
-                flash("Échec : \(error.localizedDescription)")
+                flash(L("Échec : {0}", error.localizedDescription))
             }
         }
     }

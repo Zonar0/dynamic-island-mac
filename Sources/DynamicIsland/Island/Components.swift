@@ -380,7 +380,7 @@ struct HeartButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(liked == true ? "Retirer des Titres likés" : "Ajouter aux Titres likés")
+        .help(liked == true ? L("Retirer des Titres likés") : L("Ajouter aux Titres likés"))
     }
 }
 

@@ -194,13 +194,13 @@ struct ExpandedView: View {
         VStack(spacing: vm.isNotch ? 6 : 10) {
             HStack(spacing: S(5)) {
                 let many = settings.shelfEnabled && settings.systemTab
-                TabChip(title: "Média", symbol: "music.note", selected: vm.tab == .media, compact: many) { vm.tab = .media }
-                TabChip(title: "Minuteur", symbol: "timer", selected: vm.tab == .timer, compact: many) { vm.tab = .timer }
+                TabChip(title: L("Média"), symbol: "music.note", selected: vm.tab == .media, compact: many) { vm.tab = .media }
+                TabChip(title: L("Minuteur"), symbol: "timer", selected: vm.tab == .timer, compact: many) { vm.tab = .timer }
                 if settings.shelfEnabled {
-                    TabChip(title: "Étagère", symbol: "tray.full", selected: vm.tab == .shelf, compact: many) { vm.tab = .shelf }
+                    TabChip(title: L("Étagère"), symbol: "tray.full", selected: vm.tab == .shelf, compact: many) { vm.tab = .shelf }
                 }
                 if settings.systemTab {
-                    TabChip(title: "Système", symbol: "cpu", selected: vm.tab == .system, compact: many) { vm.tab = .system }
+                    TabChip(title: L("Système"), symbol: "cpu", selected: vm.tab == .system, compact: many) { vm.tab = .system }
                 }
                 Spacer(minLength: S(4))
                 if pomodoro.isActive && vm.tab != .timer {
@@ -211,7 +211,7 @@ struct ExpandedView: View {
                     ChargingBadge(power: PowerState.shared, style: .header, height: S(20))
                 }
                 AirPodsHeaderButton(vm: vm, airpods: AirPodsController.shared)
-                IconButton(symbol: "gearshape.fill", size: S(11), color: .white.opacity(0.7), help: "Réglages") {
+                IconButton(symbol: "gearshape.fill", size: S(11), color: .white.opacity(0.7), help: L("Réglages")) {
                     vm.openSettings(nil)
                 }
             }
@@ -264,7 +264,7 @@ struct MediaPanel: View {
                             }
                         }
                         .onTapGesture { media.openSource() }
-                        .help("Ouvrir \(np.sourceName)")
+                        .help(L("Ouvrir {0}", np.sourceName))
 
                     VStack(alignment: .leading, spacing: S(6)) {
                         HStack(alignment: .center, spacing: S(6)) {
@@ -300,24 +300,24 @@ struct MediaPanel: View {
                         }
                         HStack(spacing: S(6)) {
                             if settings.lyricsEnabled {
-                                ExtraToggle(symbol: "quote.bubble", active: vm.mediaExtra == .lyrics, help: "Paroles") { toggle(.lyrics) }
+                                ExtraToggle(symbol: "quote.bubble", active: vm.mediaExtra == .lyrics, help: L("Paroles")) { toggle(.lyrics) }
                             }
                             if np.source == .spotify {
-                                ExtraToggle(symbol: "list.bullet", active: vm.mediaExtra == .queue, help: "File d'attente") { toggle(.queue) }
+                                ExtraToggle(symbol: "list.bullet", active: vm.mediaExtra == .queue, help: L("File d'attente")) { toggle(.queue) }
                             }
                             Spacer(minLength: S(2))
                             if np.source == .spotify {
                                 ShuffleButton(mode: media.shuffle) { media.cycleShuffle() }
                             }
-                            IconButton(symbol: "backward.fill", size: S(14), help: "Précédent") { media.previous() }
+                            IconButton(symbol: "backward.fill", size: S(14), help: L("Précédent")) { media.previous() }
                             IconButton(symbol: np.isPlaying ? "pause.fill" : "play.fill", size: S(20),
-                                       help: np.isPlaying ? "Pause" : "Lecture") { media.togglePlayPause() }
-                            IconButton(symbol: "forward.fill", size: S(14), help: "Suivant") { media.next() }
+                                       help: np.isPlaying ? L("Pause") : L("Lecture")) { media.togglePlayPause() }
+                            IconButton(symbol: "forward.fill", size: S(14), help: L("Suivant")) { media.next() }
                             RepeatButton(mode: media.repeatMode) { media.cycleRepeat() }
                             Spacer(minLength: S(2))
                             ExtraToggle(symbol: airpods.deviceName.map(AirPodsModeRow.symbol(for:)) ?? "speaker.wave.2",
                                         active: vm.mediaExtra == .sound,
-                                        help: airpods.deviceName == nil ? "Volume et sortie audio" : "AirPods (réduction du bruit, transparence…), volume et sortie audio") { toggle(.sound) }
+                                        help: airpods.deviceName == nil ? L("Volume et sortie audio") : L("AirPods (réduction du bruit, transparence…), volume et sortie audio")) { toggle(.sound) }
                         }
                         .frame(height: S(28))
                     }
@@ -372,7 +372,7 @@ struct PomodoroPanel: View {
                     ForEach(0..<n, id: \.self) { i in
                         Circle().fill(i < done ? color : Color.white.opacity(0.2)).frame(width: S(6), height: S(6))
                     }
-                    .help("\(pomodoro.completedWorkSessions) session(s) terminée(s)")
+                    .help(L("{0} session(s) terminée(s)", pomodoro.completedWorkSessions))
                 }
             }
 
@@ -398,13 +398,13 @@ struct PomodoroPanel: View {
                     }
                     if pomodoro.mode != .stopwatch {
                         HStack(spacing: S(4)) {
-                            StepButton(symbol: "minus", help: pomodoro.started ? "Retirer 1 min" : "Raccourcir de 1 min") {
+                            StepButton(symbol: "minus", help: pomodoro.started ? L("Retirer 1 min") : L("Raccourcir de 1 min")) {
                                 pomodoro.adjust(minutes: -1)
                             }
-                            StableTimeText(text: pomodoro.started ? "± 1 min" : "\(pomodoro.phaseMinutes) min",
+                            StableTimeText(text: pomodoro.started ? L("± 1 min") : "\(pomodoro.phaseMinutes) min",
                                            fontSize: S(11), color: .white.opacity(0.85))
                                 .frame(minWidth: S(44))
-                            StepButton(symbol: "plus", help: pomodoro.started ? "Ajouter 1 min" : "Allonger de 1 min") {
+                            StepButton(symbol: "plus", help: pomodoro.started ? L("Ajouter 1 min") : L("Allonger de 1 min")) {
                                 pomodoro.adjust(minutes: 1)
                             }
                             if !pomodoro.started {
@@ -418,14 +418,14 @@ struct PomodoroPanel: View {
                         }
                     }
                     HStack(spacing: S(8)) {
-                        PillButton(title: pomodoro.isRunning ? "Pause" : (pomodoro.isActive ? "Reprendre" : "Démarrer"),
+                        PillButton(title: pomodoro.isRunning ? L("Pause") : (pomodoro.isActive ? L("Reprendre") : L("Démarrer")),
                                    symbol: pomodoro.isRunning ? "pause.fill" : "play.fill",
                                    color: color) { pomodoro.toggle() }
                         IconButton(symbol: "arrow.counterclockwise", size: S(12), color: .white.opacity(0.8),
-                                   help: "Réinitialiser") { pomodoro.reset() }
+                                   help: L("Réinitialiser")) { pomodoro.reset() }
                         if pomodoro.mode == .pomodoro {
                             IconButton(symbol: "forward.end.fill", size: S(12), color: .white.opacity(0.8),
-                                       help: "Passer à la phase suivante") { pomodoro.skip() }
+                                       help: L("Passer à la phase suivante")) { pomodoro.skip() }
                         }
                     }
                 }
@@ -454,7 +454,7 @@ private struct ModeChip: View {
         }
         .buttonStyle(PressableStyle())
         .disabled(disabled)
-        .help(disabled ? "Réinitialisez le minuteur pour changer de mode" : mode.label)
+        .help(disabled ? L("Réinitialisez le minuteur pour changer de mode") : mode.label)
     }
 }
 
@@ -559,7 +559,7 @@ struct ChargingBadge: View {
         switch style {
         case .bolt:
             ChargingRing(power: power, diameter: max(14, height * 0.6))
-                .help("En charge · \(power.level) %")
+                .help(L("En charge · {0} %", power.level))
         case .battery, .header:
             let fontSize: CGFloat = style == .header ? 10 : max(10, height * 0.38)
             HStack(spacing: S(4)) {
@@ -567,7 +567,7 @@ struct ChargingBadge: View {
                 BatteryGlyph(level: power.level, charging: power.charging || power.onAC,
                              width: fontSize * 2.3, height: fontSize * 1.1)
             }
-            .help(power.charging ? "En charge · \(power.level) %" : "Branché · \(power.level) %")
+            .help(power.charging ? L("En charge · {0} %", power.level) : L("Branché · {0} %", power.level))
         }
     }
 }
@@ -628,7 +628,7 @@ struct AirPodsHeaderButton: View {
                 .background(Capsule().fill(Color.white.opacity(vm.mediaExtra == .sound ? 0.25 : 0.1)))
             }
             .buttonStyle(PressableStyle())
-            .help("\(name) : réduction du bruit, transparence…")
+            .help(L("{0} : réduction du bruit, transparence…", name))
         }
     }
 }
@@ -652,7 +652,7 @@ struct ChargingRing: View {
                 .foregroundStyle(ChargingBadge.green)
         }
         .frame(width: diameter, height: diameter)
-        .help(power.charging ? "En charge · \(power.level) %" : "Branché · \(power.level) %")
+        .help(power.charging ? L("En charge · {0} %", power.level) : L("Branché · {0} %", power.level))
     }
 }
 
@@ -667,18 +667,18 @@ struct IslandContextMenu: View {
     var body: some View {
         if let np = media.current {
             Section(np.title) {
-                Button(np.isPlaying ? "Pause" : "Lecture") { media.togglePlayPause() }
+                Button(np.isPlaying ? L("Pause") : L("Lecture")) { media.togglePlayPause() }
                 Button("Titre suivant") { media.next() }
                 Button("Titre précédent") { media.previous() }
                 if np.canBeLiked {
-                    Button(media.isLiked == true ? "Retirer des titres likés" : "Ajouter aux titres likés") { media.toggleLike() }
+                    Button(media.isLiked == true ? L("Retirer des titres likés") : L("Ajouter aux titres likés")) { media.toggleLike() }
                 }
-                Button("Ouvrir \(np.sourceName)") { media.openSource() }
+                Button(L("Ouvrir {0}", np.sourceName)) { media.openSource() }
             }
         }
         Section("Minuteur") {
             if pomodoro.isActive {
-                Button(pomodoro.isRunning ? "Mettre en pause" : "Reprendre") { pomodoro.toggle() }
+                Button(pomodoro.isRunning ? L("Mettre en pause") : L("Reprendre")) { pomodoro.toggle() }
                 Button("Arrêter") { pomodoro.reset() }
             } else {
                 Button("Démarrer un Pomodoro") { pomodoro.setMode(.pomodoro); pomodoro.toggle() }
@@ -688,7 +688,7 @@ struct IslandContextMenu: View {
             Picker("Style", selection: $settings.style) {
                 ForEach(IslandStyle.allCases) { Text($0.label).tag($0) }
             }
-            Picker("Taille sur « \(vm.screenName) »", selection: Binding(
+            Picker(L("Taille sur « {0} »", vm.screenName), selection: Binding(
                 get: { settings.screenPresets[vm.screenName] ?? "auto" },
                 set: { id in
                     if id == "auto" { settings.screenPresets.removeValue(forKey: vm.screenName) }
@@ -735,7 +735,7 @@ private struct EmptyMediaView: View {
                         .foregroundStyle(.white.opacity(0.45))
                 }
                 Spacer(minLength: S(6))
-                PillButton(title: "Ouvrir Spotify", symbol: "music.note", color: .spotifyGreen) { media.launchSpotify() }
+                PillButton(title: L("Ouvrir Spotify"), symbol: "music.note", color: .spotifyGreen) { media.launchSpotify() }
             }
             if airpods.isAvailable {
                 AirPodsModeRow(airpods: airpods)

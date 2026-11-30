@@ -193,7 +193,7 @@ final class DownloadMonitor: ObservableObject {
     private static func displayName(_ n: String) -> String {
         var s = (n as NSString).deletingPathExtension
         // Chrome : « Unconfirmed 1234.crdownload » → nom inconnu.
-        if s.hasPrefix("Unconfirmed ") || s.hasPrefix(".com.google.Chrome") { s = "Téléchargement" }
+        if s.hasPrefix("Unconfirmed ") || s.hasPrefix(".com.google.Chrome") { s = L("Téléchargement") }
         return s
     }
 
@@ -349,7 +349,7 @@ final class NetworkMonitor: ObservableObject {
     }
 
     static func format(_ bps: Double) -> String {
-        let units = ["o/s", "Ko/s", "Mo/s", "Go/s"]
+        let units = [L("o/s"), L("Ko/s"), L("Mo/s"), L("Go/s")]
         var v = bps, i = 0
         while v >= 1000 && i < units.count - 1 { v /= 1000; i += 1 }
         return i == 0 ? "\(Int(v)) \(units[i])" : String(format: v < 10 ? "%.1f %@" : "%.0f %@", v, units[i])
@@ -414,7 +414,7 @@ final class FocusMonitor: ObservableObject {
         let value = ControlCenterBridge.attr(e, "AXValue") as? String
         let desc = ControlCenterBridge.attr(e, "AXDescription") as? String
         let name = [value, desc].compactMap { $0 }.first { !$0.isEmpty && $0.lowercased() != "concentration" && $0.lowercased() != "focus" }
-        return name ?? desc ?? "Concentration"
+        return name ?? desc ?? L("Concentration")
     }
 
     /// Ouvre le menu Concentration du système (ou les réglages s'il n'est pas dans la barre des menus).

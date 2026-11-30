@@ -27,6 +27,8 @@ BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
 cp "$BIN_DIR/DynamicIsland" "$STAGE/Contents/MacOS/DynamicIsland"
 [[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "$STAGE/Contents/Resources/AppIcon.icns"
 cp spicetify/dynamicIsland.js "$STAGE/Contents/Resources/dynamicIsland.js"
+# Traductions de l'interface (langue du Mac ; anglais par défaut pour les autres langues).
+cp -R Resources/Localization/*.lproj "$STAGE/Contents/Resources/"
 # Pont « À l'écoute » système (MediaRemote via /usr/bin/perl).
 clang -dynamiclib -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=14.0 -framework Foundation -framework AppKit \
     -o "$STAGE/Contents/Resources/libDINowPlaying.dylib" helpers/NowPlayingBridge.m
@@ -38,6 +40,9 @@ cat > "$STAGE/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>fr</string><string>es</string><string>de</string><string>it</string></array>
     <key>CFBundleName</key><string>DynamicIsland</string>
     <key>CFBundleDisplayName</key><string>Dynamic Island</string>
     <key>CFBundleExecutable</key><string>DynamicIsland</string>

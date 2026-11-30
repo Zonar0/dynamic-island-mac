@@ -165,5 +165,7 @@ enum SnapshotRenderer {
         settings.style = savedStyle
         settings.haloEnabled = savedHalo
         settings.showEqualizer = savedEq
+        // Le processus s'arrête juste après : on force l'écriture des réglages rétablis.
+        UserDefaults.standard.synchronize()
     }
 }

@@ -4,24 +4,24 @@ import SwiftUI
 extension SettingsTab {
     var title: String {
         switch self {
-        case .general: return "Général"
-        case .media: return "Média"
-        case .timer: return "Minuteur"
-        case .stats: return "Statistiques"
-        case .notifications: return "Notifications"
-        case .hud: return "Son et luminosité"
-        case .about: return "À propos"
+        case .general: return L("Général")
+        case .media: return L("Média")
+        case .timer: return L("Minuteur")
+        case .stats: return L("Statistiques")
+        case .notifications: return L("Notifications")
+        case .hud: return L("Son et luminosité")
+        case .about: return L("À propos")
         }
     }
     var subtitle: String {
         switch self {
-        case .general: return "Style, apparence, taille de l'île et comportement"
-        case .media: return "Spotify, YouTube, autres apps, paroles et égaliseur"
-        case .timer: return "Pomodoro, minuteur, chronomètre et Concentration"
-        case .stats: return "Concentration et temps d'écoute"
-        case .notifications: return "Alertes, activités en direct et notifications des apps"
-        case .hud: return "Volume et luminosité dans l'île, écran externe"
-        case .about: return "Version et informations"
+        case .general: return L("Style, apparence, taille de l'île et comportement")
+        case .media: return L("Spotify, YouTube, autres apps, paroles et égaliseur")
+        case .timer: return L("Pomodoro, minuteur, chronomètre et Concentration")
+        case .stats: return L("Concentration et temps d'écoute")
+        case .notifications: return L("Alertes, activités en direct et notifications des apps")
+        case .hud: return L("Volume et luminosité dans l'île, écran externe")
+        case .about: return L("Version et informations")
         }
     }
     var symbol: String {
@@ -68,7 +68,7 @@ struct SectionHeader: View {
     @EnvironmentObject var nav: SettingsNavigation
     var body: some View {
         let on = nav.highlighted == title
-        Text(title)
+        Text(L(title))
             .padding(.horizontal, on ? 6 : 0).padding(.vertical, on ? 2 : 0)
             .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(on ? 0.25 : 0)))
             .animation(.easeInOut(duration: 0.3), value: on)
@@ -96,8 +96,8 @@ struct SettingsView: View {
     let keysActive: () -> Bool
 
     private let groups: [(String, [SettingsTab])] = [
-        ("L'île", [.general, .media, .timer]),
-        ("Alertes", [.notifications, .hud]),
+        (L("L'île"), [.general, .media, .timer]),
+        (L("Alertes"), [.notifications, .hud]),
         ("", [.stats, .about]),
     ]
 
@@ -168,7 +168,7 @@ struct SettingsView: View {
             }
             }
             Spacer(minLength: 0)
-            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+            Text(L("Version {0}", Bundle.main.object(forInfoDictionaryKey: L("CFBundleShortVersionString")) as? String ?? ""))
                 .font(.system(size: 10)).foregroundStyle(.tertiary)
                 .padding(.horizontal, 20).padding(.bottom, 12)
         }
@@ -261,9 +261,11 @@ private struct SearchResults: View {
         let words = Self.fold(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
         guard !words.isEmpty else { return [] }
         let scored = SettingsIndex.entries.compactMap { e -> (SettingsIndex.Entry, Int)? in
-            let hay = Self.fold(e.label + " " + e.section + " " + e.tab.title + " " + (SettingsIndex.keywords[e.section] ?? ""))
+            // Recherche dans la langue du Mac et en français (mots-clés).
+            let hay = Self.fold([L(e.label), L(e.section), e.label, e.section, e.tab.title, L(SettingsIndex.keywords[e.section] ?? "")]
+                .joined(separator: " "))
             guard words.allSatisfy({ hay.contains($0) }) else { return nil }
-            let label = Self.fold(e.label)
+            let label = Self.fold(L(e.label))
             var score = 0
             if label.hasPrefix(words[0]) { score += 3 }
             if words.allSatisfy({ label.contains($0) }) { score += 2 }
@@ -286,9 +288,9 @@ private struct SearchResults: View {
                         HStack(alignment: .top, spacing: 9) {
                             SettingsIcon(symbol: e.tab.symbol, tint: e.tab.tint, size: 20)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(e.label).font(.system(size: 12, weight: e.isSection ? .semibold : .regular))
+                                Text(L(e.label)).font(.system(size: 12, weight: e.isSection ? .semibold : .regular))
                                     .lineLimit(2).multilineTextAlignment(.leading)
-                                Text(e.isSection ? e.tab.title : "\(e.tab.title) › \(e.section)")
+                                Text(e.isSection ? e.tab.title : "\(e.tab.title) › \(L(e.section))")
                                     .font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 0)
@@ -417,7 +419,7 @@ private struct GeneralSettings: View {
                     LabeledContent("Intensité du halo") {
                         Slider(value: $settings.haloIntensity, in: 0.2...1)
                     }
-                    Text(settings.liveVisualizer ? "Le halo pulse au rythme de la musique." : "Activez « Égaliseur synchronisé sur le son réel » (Média) pour que le halo pulse au rythme de la musique ; sinon il respire doucement.")
+                    Text(settings.liveVisualizer ? L("Le halo pulse au rythme de la musique.") : L("Activez « Égaliseur synchronisé sur le son réel » (Média) pour que le halo pulse au rythme de la musique ; sinon il respire doucement."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Picker("Animation au repos", selection: $settings.idleAnimation) {
@@ -446,7 +448,7 @@ private struct GeneralSettings: View {
             }
             Section(header: SectionHeader(title: "Comportement")) {
                 Toggle("Ouvrir au survol de la souris", isOn: $settings.expandOnHover)
-                Text(settings.expandOnHover ? "Sinon : un clic sur l'île l'ouvre." : "Cliquez sur l'île pour l'ouvrir.")
+                Text(settings.expandOnHover ? L("Sinon : un clic sur l'île l'ouvre.") : L("Cliquez sur l'île pour l'ouvrir."))
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Masquer quand une app est en plein écran (vidéo, app…)", isOn: $settings.hideInFullscreen)
                 Toggle("Masquer l'île quand rien n'est en cours", isOn: $settings.hideWhenIdle)
@@ -491,8 +493,8 @@ private struct GeneralSettings: View {
                 }
                 Toggle("Ne pas recouvrir les menus et icônes de la barre des menus", isOn: $settings.avoidMenuBarItems)
                 Text(settings.avoidMenuBarItems
-                     ? "Sur les petits écrans (iPad en Sidecar…), l'île compacte se rétrécit pour laisser libres les menus de l'app et les icônes de droite. Nécessite l'autorisation Accessibilité."
-                     : "L'île garde sa largeur, quitte à masquer des éléments de la barre des menus.")
+                     ? L("Sur les petits écrans (iPad en Sidecar…), l'île compacte se rétrécit pour laisser libres les menus de l'app et les icônes de droite. Nécessite l'autorisation Accessibilité.")
+                     : L("L'île garde sa largeur, quitte à masquer des éléments de la barre des menus."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             SizePresetsSection(settings: settings)
@@ -603,7 +605,7 @@ private struct MediaSettings: View {
                 HStack {
                     Image(systemName: api.isConnected ? "checkmark.circle.fill" : "xmark.circle")
                         .foregroundStyle(api.isConnected ? .green : .secondary)
-                    Text(api.isConnected ? "Compte Spotify connecté" : "Non connecté")
+                    Text(api.isConnected ? L("Compte Spotify connecté") : L("Non connecté"))
                     Spacer()
                     if api.isConnected {
                         Button("Se déconnecter") { api.disconnect() }
@@ -695,8 +697,8 @@ private struct TimerSettings: View {
                 TextField("Raccourci de désactivation", text: $settings.focusOffShortcut)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("macOS ne permet pas aux apps d'activer un mode de concentration directement. Créez une fois deux raccourcis dans l'app Raccourcis :")
-                    Text("• « \(settings.focusOnShortcut) » : action « Activer/désactiver la concentration » › Activer « Ne pas déranger ».")
-                    Text("• « \(settings.focusOffShortcut) » : même action › Désactiver.")
+                    Text(L("• « {0} » : action « Activer/désactiver la concentration » › Activer « Ne pas déranger ».", settings.focusOnShortcut))
+                    Text(L("• « {0} » : même action › Désactiver.", settings.focusOffShortcut))
                     Text("Ils sont lancés au début de chaque session de travail et à chaque pause ou arrêt.")
                 }
                 .font(.caption).foregroundStyle(.secondary)
@@ -733,13 +735,13 @@ private struct HUDSettings: View {
             Section(header: SectionHeader(title: "Écran externe (HDMI / USB-C)")) {
                 let mode = ExternalDisplayControl.shared.brightnessMode
                 LabeledContent("Luminosité") {
-                    Text(mode == .ddc ? "Réglage matériel (DDC/CI)" : "Atténuation logicielle")
+                    Text(mode == .ddc ? L("Réglage matériel (DDC/CI)") : L("Atténuation logicielle"))
                         .foregroundStyle(.secondary)
                 }
                 Text("Si l'écran ou la TV ne gère pas le DDC/CI, l'image est assombrie par logiciel (jusqu'à 12 %). Le réglage est retiré à la fermeture de l'app.")
                     .font(.caption).foregroundStyle(.secondary)
                 LabeledContent("Sortie audio") {
-                    Text(SystemVolume.deviceName + (SystemVolume.canSetVolume ? "" : " — volume non réglable par macOS"))
+                    Text(SystemVolume.deviceName + (SystemVolume.canSetVolume ? "" : L(" — volume non réglable par macOS")))
                         .foregroundStyle(.secondary)
                 }
                 Toggle("Volume logiciel pour la TV / l'écran HDMI", isOn: $settings.softwareVolumeForHDMI)
@@ -747,7 +749,7 @@ private struct HUDSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
                 if settings.softwareVolumeForHDMI {
                     LabeledContent("Autorisation audio") {
-                        Text(SoftwareVolume.permissionStatus == 0 ? "Accordée ✓" : (SoftwareVolume.permissionStatus == 1 ? "Refusée — Réglages Système › Confidentialité › Enregistrement audio" : "Sera demandée au premier appui"))
+                        Text(SoftwareVolume.permissionStatus == 0 ? L("Accordée ✓") : (SoftwareVolume.permissionStatus == 1 ? L("Refusée — Réglages Système › Confidentialité › Enregistrement audio") : L("Sera demandée au premier appui")))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -760,7 +762,7 @@ private struct HUDSettings: View {
                         HStack {
                             Image(systemName: trusted ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
                                 .foregroundStyle(trusted ? .green : .orange)
-                            Text(trusted ? "Accessibilité autorisée" : "Accès « Accessibilité » requis")
+                            Text(trusted ? L("Accessibilité autorisée") : L("Accès « Accessibilité » requis"))
                             Spacer()
                             if !trusted {
                                 Button("Autoriser…") {
@@ -772,7 +774,7 @@ private struct HUDSettings: View {
                             }
                         }
                         if trusted && settings.replaceSystemHUD {
-                            Text(active ? "Interception des touches active ✓" : "Démarrage de l'interception…")
+                            Text(active ? L("Interception des touches active ✓") : L("Démarrage de l'interception…"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Text("Réglages Système › Confidentialité et sécurité › Accessibilité › activez « DynamicIsland ». Après une recompilation, retirez puis rajoutez l'app de la liste.")
@@ -789,15 +791,15 @@ private struct HUDSettings: View {
 
 private struct AboutSettings: View {
     private let features: [(String, String, Color)] = [
-        ("music.note", "Spotify, YouTube, Apple Music…", Color(red: 0.98, green: 0.24, blue: 0.38)),
-        ("quote.bubble.fill", "Paroles synchronisées", .pink),
-        ("timer", "Pomodoro et minuteurs", .orange),
-        ("bell.badge.fill", "Notifications et réponses", .red),
-        ("airpodspro", "AirPods et Bluetooth", .blue),
-        ("speaker.wave.2.fill", "Volume et luminosité", Color(red: 0.25, green: 0.5, blue: 1)),
-        ("camera.viewfinder", "Captures et AirDrop", .teal),
-        ("cpu", "CPU, mémoire, réseau", .green),
-        ("display.2", "Tous vos écrans", .indigo),
+        ("music.note", L("Spotify, YouTube, Apple Music…"), Color(red: 0.98, green: 0.24, blue: 0.38)),
+        ("quote.bubble.fill", L("Paroles synchronisées"), .pink),
+        ("timer", L("Pomodoro et minuteurs"), .orange),
+        ("bell.badge.fill", L("Notifications et réponses"), .red),
+        ("airpodspro", L("AirPods et Bluetooth"), .blue),
+        ("speaker.wave.2.fill", L("Volume et luminosité"), Color(red: 0.25, green: 0.5, blue: 1)),
+        ("camera.viewfinder", L("Captures et AirDrop"), .teal),
+        ("cpu", L("CPU, mémoire, réseau"), .green),
+        ("display.2", L("Tous vos écrans"), .indigo),
     ]
 
     var body: some View {
@@ -814,7 +816,7 @@ private struct AboutSettings: View {
                 .padding(.top, 10)
                 VStack(spacing: 4) {
                     Text("Dynamic Island pour Mac").font(.system(size: 22, weight: .bold))
-                    Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · build \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?")")
+                    Text(L("Version {0} · build {1}", Bundle.main.object(forInfoDictionaryKey: L("CFBundleShortVersionString")) as? String ?? "", Bundle.main.object(forInfoDictionaryKey: L("CFBundleVersion")) as? String ?? "?"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 10)], spacing: 10) {
@@ -847,7 +849,7 @@ private struct UpdateSection: View {
     var body: some View {
         Section(header: SectionHeader(title: "Mises à jour")) {
             Toggle("Installer automatiquement les nouveaux builds", isOn: $settings.autoUpdate)
-            LabeledContent("Version installée", value: "\(updater.currentVersion) (build \(updater.currentBuild))")
+            LabeledContent("Version installée", value: L("{0} (build {1})", updater.currentVersion, updater.currentBuild))
             if !updater.status.isEmpty {
                 Text(updater.status).font(.caption).foregroundStyle(.secondary)
             }
@@ -862,7 +864,7 @@ private struct UpdateSection: View {
                     .disabled(updater.isBuilding || updater.sourceDirectory == nil)
             }
             if let dir = updater.sourceDirectory {
-                Text("Sources : \(dir)").font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                Text(L("Sources : {0}", dir)).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
             }
         }
     }
@@ -880,9 +882,9 @@ private struct StatsSettings: View {
         Form {
             Section(header: SectionHeader(title: "Concentration")) {
                 HStack(spacing: 12) {
-                    StatTile(value: Self.duration(today.minutes), label: "Aujourd'hui", detail: "\(today.sessions) session\(today.sessions > 1 ? "s" : "")")
-                    StatTile(value: Self.duration(week), label: "7 derniers jours", detail: "\(days.reduce(0) { $0 + $1.sessions }) sessions")
-                    StatTile(value: "\(stats.streak) j", label: "Série en cours", detail: "jours consécutifs")
+                    StatTile(value: Self.duration(today.minutes), label: L("Aujourd'hui"), detail: "\(today.sessions) session\(today.sessions > 1 ? "s" : "")")
+                    StatTile(value: Self.duration(week), label: L("7 derniers jours"), detail: "\(days.reduce(0) { $0 + $1.sessions }) sessions")
+                    StatTile(value: "\(stats.streak) j", label: L("Série en cours"), detail: L("jours consécutifs"))
                 }
             }
             Section(header: SectionHeader(title: "Minutes de concentration par jour")) {
@@ -946,9 +948,9 @@ private struct ListeningStatsSections: View {
         Section(header: SectionHeader(title: "Écoute")) {
             Toggle("Enregistrer mes statistiques d'écoute (sur ce Mac uniquement)", isOn: $settings.listeningStats)
             HStack(spacing: 12) {
-                StatTile(value: StatsSettings.duration(listening.minutes(lastDays: 1)), label: "Aujourd'hui", detail: "musique et vidéos")
-                StatTile(value: StatsSettings.duration(listening.minutes(lastDays: 7)), label: "7 derniers jours", detail: "toutes sources")
-                StatTile(value: StatsSettings.duration(listening.minutes(lastDays: 30)), label: "30 derniers jours", detail: "toutes sources")
+                StatTile(value: StatsSettings.duration(listening.minutes(lastDays: 1)), label: L("Aujourd'hui"), detail: L("musique et vidéos"))
+                StatTile(value: StatsSettings.duration(listening.minutes(lastDays: 7)), label: L("7 derniers jours"), detail: L("toutes sources"))
+                StatTile(value: StatsSettings.duration(listening.minutes(lastDays: 30)), label: L("30 derniers jours"), detail: L("toutes sources"))
             }
         }
         Section(header: SectionHeader(title: "Minutes d'écoute par jour")) {
@@ -990,13 +992,13 @@ private struct WeekBars: View {
         let maxV = max(30, days.map(\.minutes).max() ?? 0)
         let f: DateFormatter = {
             let f = DateFormatter()
-            f.locale = Locale(identifier: "fr_FR")
+            f.locale = AppLanguage.locale
             f.dateFormat = "EEE"
             return f
         }()
         let long: DateFormatter = {
             let f = DateFormatter()
-            f.locale = Locale(identifier: "fr_FR")
+            f.locale = AppLanguage.locale
             f.dateFormat = "EEEE d MMMM"
             return f
         }()
@@ -1013,7 +1015,7 @@ private struct WeekBars: View {
                         }
                         .frame(height: chartH)
                         .contentShape(Rectangle())
-                        .help("\(long.string(from: d.day).capitalized) : \(StatsSettings.duration(d.minutes)), \(d.sessions) session\(d.sessions > 1 ? "s" : "")")
+                        .help(L("{0} : {1}, {2} session{3}", long.string(from: d.day).capitalized, StatsSettings.duration(d.minutes), d.sessions, d.sessions > 1 ? "s" : ""))
                         Text(f.string(from: d.day).capitalized)
                             .font(.caption2).foregroundStyle(.secondary)
                     }
@@ -1086,7 +1088,7 @@ private struct NotificationSettings: View {
                             Button("Tester") {
                                 let saved = settings.readAloudMessagesOnly
                                 settings.readAloudMessagesOnly = false
-                                Speaker.shared.speak(app: "Messages", title: "Léa", body: "Salut, on se retrouve à 19 heures ?")
+                                Speaker.shared.speak(app: L("Messages"), title: L("Léa"), body: L("Salut, on se retrouve à 19 heures ?"))
                                 settings.readAloudMessagesOnly = saved
                             }
                         }
@@ -1103,7 +1105,7 @@ private struct NotificationSettings: View {
                         if on && !calendar.authorized { calendar.requestAccess { _ in } }
                     }))
                 Stepper(value: $settings.calendarLeadMinutes, in: 1...60) {
-                    LabeledContent("Prévenir", value: "\(settings.calendarLeadMinutes) min avant")
+                    LabeledContent("Prévenir", value: L("{0} min avant", settings.calendarLeadMinutes))
                 }
                 LabeledContent("Accès au calendrier") {
                     if calendar.authorized {
@@ -1131,12 +1133,12 @@ private struct SpicetifySection: View {
             HStack {
                 Image(systemName: link.connected ? "checkmark.circle.fill" : "xmark.circle")
                     .foregroundStyle(link.connected ? .green : .secondary)
-                Text(link.needsExtensionUpdate ? "Mise à jour de l'extension disponible"
-                     : (link.connected ? "Extension connectée à Spotify" : "Extension non connectée"))
+                Text(link.needsExtensionUpdate ? L("Mise à jour de l'extension disponible")
+                     : (link.connected ? L("Extension connectée à Spotify") : L("Extension non connectée")))
                 Spacer()
                 if link.installing { ProgressView().controlSize(.small) }
-                Button(link.needsExtensionUpdate ? "Mettre à jour l'extension"
-                       : (link.connected ? "Réinstaller l'extension" : "Installer l'extension")) { link.installExtension() }
+                Button(link.needsExtensionUpdate ? L("Mettre à jour l'extension")
+                       : (link.connected ? L("Réinstaller l'extension") : L("Installer l'extension"))) { link.installExtension() }
                     .disabled(link.installing || !SpicetifyLink.isSpicetifyInstalled)
                     .buttonStyle(.borderedProminent)
             }
@@ -1196,7 +1198,7 @@ private struct SizePresetsSection: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(p.name)
-                        Text("Largeur \(Int((p.width * 100).rounded())) % · Hauteur \(Int((p.height * 100).rounded())) % · \(Int(p.topOffset)) pt du haut")
+                        Text(L("Largeur {0} % · Hauteur {1} % · {2} pt du haut", Int((p.width * 100).rounded()), Int((p.height * 100).rounded()), Int(p.topOffset)))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -1211,15 +1213,15 @@ private struct SizePresetsSection: View {
             }
             if creating.value {
                 TextField("Nom du préréglage", text: $draftName.value)
-                slider("Largeur", $draftWidth.value, 0.5...1.6, percent: true)
-                slider("Hauteur", $draftHeight.value, 0.5...1.6, percent: true)
-                slider("Distance du haut (bulle)", $draftOffset.value, 0...40, percent: false)
+                slider(L("Largeur"), $draftWidth.value, 0.5...1.6, percent: true)
+                slider(L("Hauteur"), $draftHeight.value, 0.5...1.6, percent: true)
+                slider(L("Distance du haut (bulle)"), $draftOffset.value, 0...40, percent: false)
                 HStack {
                     Spacer()
                     Button("Annuler") { creating.value = false }
                     Button("Enregistrer") {
                         let name = draftName.value.trimmingCharacters(in: .whitespaces)
-                        settings.sizePresets.append(SizePreset(id: UUID().uuidString, name: name.isEmpty ? "Mon préréglage" : name,
+                        settings.sizePresets.append(SizePreset(id: UUID().uuidString, name: name.isEmpty ? L("Mon préréglage") : name,
                                                                height: draftHeight.value, width: draftWidth.value, topOffset: draftOffset.value))
                         creating.value = false
                     }
@@ -1268,12 +1270,12 @@ private struct SafariJSButton: View {
         HStack {
             Button("Activer pour Safari") {
                 busy.value = true
-                status.value = "Activation dans Safari…"
+                status.value = L("Activation dans Safari…")
                 DispatchQueue.global(qos: .userInitiated).async {
                     let r = SafariSetup.enableJavaScriptFromAppleEvents()
                     DispatchQueue.main.async {
                         busy.value = false
-                        status.value = r.contains("✓") ? "Activé dans Safari ✓" : (r.split(separator: "\n").last.map(String.init) ?? r)
+                        status.value = r.contains("✓") ? L("Activé dans Safari ✓") : (r.split(separator: "\n").last.map(String.init) ?? r)
                     }
                 }
             }

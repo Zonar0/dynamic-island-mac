@@ -8,7 +8,7 @@ Written in Swift and SwiftUI, with no third-party dependencies. It builds with t
   <img src="docs/screenshots/player.png" width="640" alt="Music player">
 </p>
 
-> The app's interface is currently in **French**. This README is in English.
+> The interface follows your Mac's language: **English, French, Spanish, German and Italian** (English for any other language).
 
 ---
 
@@ -68,6 +68,7 @@ Written in Swift and SwiftUI, with no third-party dependencies. It builds with t
 - Themes (black, artwork color, graphite, midnight, custom), accent color, idle animations, haptics, UI sounds.
 - **Works on every connected display**, with one island per screen. Size is automatic (based on each screen) or manual (width and height), with **size presets remembered per display** and right-click to switch. On small screens the island shrinks so it never covers menu-bar items.
 - A settings window in the macOS System Settings style, with search.
+- **Localized** in English, French, Spanish, German and Italian, following the Mac's language.
 
 <p align="center">
   <img src="docs/screenshots/theme-artwork.png" width="520" alt="Artwork theme">
@@ -84,7 +85,7 @@ Written in Swift and SwiftUI, with no third-party dependencies. It builds with t
 ## Build and install
 
 ```bash
-git clone https://github.com/<your-username>/dynamic-island-mac.git
+git clone https://github.com/Zonar0/dynamic-island-mac.git
 cd dynamic-island-mac
 
 # One time: create a local code-signing certificate so macOS permissions survive rebuilds
@@ -133,6 +134,10 @@ Spotify doesn't expose Smart Shuffle, repeat-one, Canvas or playlists to other a
 | Displays | Each display gets its own island (`IslandHub`). Content is laid out at a base scale and zoomed per screen. Brightness uses DDC/CI (`IOAVService`) with a gamma-dimming fallback. |
 | Battery life | Adaptive polling: the app talks to Spotify and the browser only when they're actually playing. Core Animation drives the equalizer, halo and idle animations, so the app doesn't wake up for every frame. Idle CPU usage is about 0.1–0.5 %. |
 
+### Localization
+
+UI strings are written in French in the code and used as keys: `L("Batterie à {0} %", level)` looks up `Resources/Localization/<lang>.lproj/Localizable.strings` and fills in the `{0}`, `{1}`… placeholders. SwiftUI literals (`Text("…")`, `Toggle("…")`) are looked up automatically. To add a language, copy `en.lproj`, translate the right-hand side of each line, and add the language code to `CFBundleLocalizations` in `build.sh`.
+
 ### Project layout
 
 ```
@@ -143,6 +148,7 @@ Sources/DynamicIsland/
   System/     Battery, Bluetooth, AirPods, audio, displays, notifications, monitors
   Timer/      Pomodoro / countdown / stopwatch, Focus automation
   Settings/   Settings model, settings window and search index
+Resources/Localization/  Translations (<lang>.lproj/Localizable.strings, InfoPlist.strings)
 helpers/      MediaRemote bridge (Objective-C) loaded by perl
 spicetify/    Spotify extension
 scripts/      Local code-signing setup

@@ -5,9 +5,9 @@ enum ShuffleMode: Equatable {
     case off, on, smart
     var label: String {
         switch self {
-        case .off: return "Lecture aléatoire désactivée"
-        case .on: return "Lecture aléatoire"
-        case .smart: return "Lecture aléatoire intelligente"
+        case .off: return L("Lecture aléatoire désactivée")
+        case .on: return L("Lecture aléatoire")
+        case .smart: return L("Lecture aléatoire intelligente")
         }
     }
 }
@@ -16,9 +16,9 @@ enum RepeatMode: Equatable {
     case off, context, track
     var label: String {
         switch self {
-        case .off: return "Répétition désactivée"
-        case .context: return "Répéter la playlist / l'album"
-        case .track: return "Répéter le titre"
+        case .off: return L("Répétition désactivée")
+        case .context: return L("Répéter la playlist / l'album")
+        case .track: return L("Répéter le titre")
         }
     }
 }

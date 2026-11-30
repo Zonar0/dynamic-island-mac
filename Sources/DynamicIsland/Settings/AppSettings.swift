@@ -5,11 +5,11 @@ import SwiftUI
 enum IslandStyle: String, CaseIterable, Identifiable {
     case notch, bubble
     var id: String { rawValue }
-    var label: String { self == .notch ? "Encoche" : "Bulle" }
+    var label: String { self == .notch ? L("Encoche") : L("Bulle") }
     var detail: String {
         self == .notch
-            ? "Collée au bord supérieur, comme l'encoche des MacBook Pro."
-            : "Pilule flottante arrondie, comme la Dynamic Island de l'iPhone."
+            ? L("Collée au bord supérieur, comme l'encoche des MacBook Pro.")
+            : L("Pilule flottante arrondie, comme la Dynamic Island de l'iPhone.")
     }
 }
 
@@ -18,9 +18,9 @@ enum ScreenChoice: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .all: return "Tous les écrans"
-        case .main: return "Écran principal (barre des menus)"
-        case .builtIn: return "Écran intégré du MacBook"
+        case .all: return L("Tous les écrans")
+        case .main: return L("Écran principal (barre des menus)")
+        case .builtIn: return L("Écran intégré du MacBook")
         }
     }
 }
@@ -30,11 +30,11 @@ enum IslandTheme: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .black: return "Noir"
-        case .artwork: return "Couleur de la pochette"
-        case .graphite: return "Graphite"
-        case .midnight: return "Bleu nuit"
-        case .custom: return "Personnalisée"
+        case .black: return L("Noir")
+        case .artwork: return L("Couleur de la pochette")
+        case .graphite: return L("Graphite")
+        case .midnight: return L("Bleu nuit")
+        case .custom: return L("Personnalisée")
         }
     }
 }
@@ -44,10 +44,10 @@ enum IdleAnimation: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .none: return "Aucune"
-        case .breathing: return "Respiration (lueur douce)"
-        case .clock: return "Heure"
-        case .wave: return "Onde"
+        case .none: return L("Aucune")
+        case .breathing: return L("Respiration (lueur douce)")
+        case .clock: return L("Heure")
+        case .wave: return L("Onde")
         }
     }
 }
@@ -55,7 +55,7 @@ enum IdleAnimation: String, CaseIterable, Identifiable {
 enum IslandPosition: String, CaseIterable, Identifiable {
     case left, center, right
     var id: String { rawValue }
-    var label: String { self == .left ? "Gauche" : (self == .center ? "Centre" : "Droite") }
+    var label: String { self == .left ? L("Gauche") : (self == .center ? L("Centre") : L("Droite")) }
 }
 
 /// Préréglage de taille de l'île (applicable écran par écran).
@@ -70,17 +70,17 @@ struct SizePreset: Codable, Identifiable, Hashable {
     var builtIn = false
 
     static let defaults: [SizePreset] = [
-        SizePreset(id: "compact", name: "Compacte (iPad, petit écran)", height: 0.75, width: 0.65, topOffset: 2, builtIn: true),
-        SizePreset(id: "small", name: "Petite", height: 0.85, width: 0.85, topOffset: 3, builtIn: true),
-        SizePreset(id: "normal", name: "Normale", height: 1.0, width: 1.0, topOffset: 4, builtIn: true),
-        SizePreset(id: "large", name: "Grande (TV, grand écran)", height: 1.3, width: 1.3, topOffset: 6, builtIn: true),
+        SizePreset(id: "compact", name: L("Compacte (iPad, petit écran)"), height: 0.75, width: 0.65, topOffset: 2, builtIn: true),
+        SizePreset(id: "small", name: L("Petite"), height: 0.85, width: 0.85, topOffset: 3, builtIn: true),
+        SizePreset(id: "normal", name: L("Normale"), height: 1.0, width: 1.0, topOffset: 4, builtIn: true),
+        SizePreset(id: "large", name: L("Grande (TV, grand écran)"), height: 1.3, width: 1.3, topOffset: 6, builtIn: true),
     ]
 }
 
 enum IslandSizeMode: String, CaseIterable, Identifiable {
     case auto, manual
     var id: String { rawValue }
-    var label: String { self == .auto ? "Automatique (selon l'écran)" : "Manuel" }
+    var label: String { self == .auto ? L("Automatique (selon l'écran)") : L("Manuel") }
 }
 
 enum SettingsTab: String, CaseIterable, Identifiable {

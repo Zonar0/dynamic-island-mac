@@ -29,13 +29,13 @@ enum SystemVolume {
 
     /// Nom de la sortie audio (ex. « SAMSUNG »).
     static var deviceName: String {
-        guard let dev = defaultOutput else { return "la sortie audio" }
+        guard let dev = defaultOutput else { return L("la sortie audio") }
         var name: Unmanaged<CFString>?
         var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
         var addr = AudioObjectPropertyAddress(mSelector: kAudioObjectPropertyName,
                                               mScope: kAudioObjectPropertyScopeGlobal,
                                               mElement: kAudioObjectPropertyElementMain)
-        guard AudioObjectGetPropertyData(dev, &addr, 0, nil, &size, &name) == noErr, let n = name else { return "la sortie audio" }
+        guard AudioObjectGetPropertyData(dev, &addr, 0, nil, &size, &name) == noErr, let n = name else { return L("la sortie audio") }
         return n.takeRetainedValue() as String
     }
 

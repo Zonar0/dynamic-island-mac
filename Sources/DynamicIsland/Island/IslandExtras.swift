@@ -155,12 +155,12 @@ private struct LyricsView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 case .instrumental:
-                    placeholder("music.note", "Morceau instrumental")
+                    placeholder("music.note", L("Morceau instrumental"))
                 case .notFound:
-                    placeholder("text.badge.xmark", "Paroles introuvables")
+                    placeholder("text.badge.xmark", L("Paroles introuvables"))
                 case nil:
-                    if media.lyricsLoading { placeholder("ellipsis", "Recherche des paroles…") }
-                    else { placeholder("text.quote", "Paroles désactivées dans les réglages") }
+                    if media.lyricsLoading { placeholder("ellipsis", L("Recherche des paroles…")) }
+                    else { placeholder("text.quote", L("Paroles désactivées dans les réglages")) }
                 }
             }
         }
@@ -214,14 +214,14 @@ private struct OffsetControl: View {
     @ObservedObject var settings: AppSettings
     var body: some View {
         HStack(spacing: S(3)) {
-            StepButton(symbol: "minus", help: "Paroles en retard sur le son ? Décaler plus tôt…") {
+            StepButton(symbol: "minus", help: L("Paroles en retard sur le son ? Décaler plus tôt…")) {
                 settings.lyricsOffset = max(-3, ((settings.lyricsOffset - 0.1) * 10).rounded() / 10)
             }
             Text(String(format: "%+.1f s", settings.lyricsOffset))
                 .font(.system(size: S(9), weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.5))
                 .frame(width: S(36))
-            StepButton(symbol: "plus", help: "Afficher les paroles plus tôt") {
+            StepButton(symbol: "plus", help: L("Afficher les paroles plus tôt")) {
                 settings.lyricsOffset = min(3, ((settings.lyricsOffset + 0.1) * 10).rounded() / 10)
             }
         }
@@ -234,7 +234,7 @@ private struct QueueView: View {
 
     var body: some View {
         if media.upNext.isEmpty {
-            placeholder("list.bullet", media.queueMessage ?? "Chargement…")
+            placeholder("list.bullet", media.queueMessage ?? L("Chargement…"))
         } else {
             VStack(alignment: .leading, spacing: S(4)) {
                 ForEach(Array(media.upNext.prefix(3).enumerated()), id: \.element.id) { i, item in
@@ -269,7 +269,7 @@ private struct SoundView: View {
         VStack(alignment: .leading, spacing: S(6)) {
             AirPodsModeRow(airpods: AirPodsController.shared)
             if media.current?.source == .spotify, let vol = media.spotifyVolume {
-                levelRow(symbol: "music.note", label: "Spotify", value: Double(vol) / 100, tint: .spotifyGreen) { f in
+                levelRow(symbol: "music.note", label: L("Spotify"), value: Double(vol) / 100, tint: .spotifyGreen) { f in
                     media.volumeDragging = true
                     media.setSpotifyVolume(Int((f * 100).rounded()))
                 } end: { f in
@@ -278,7 +278,7 @@ private struct SoundView: View {
                 }
             }
             if !SystemVolume.canSetVolume && AppSettings.shared.softwareVolumeForHDMI {
-                levelRow(symbol: "tv", label: "TV", value: Double(softLevel.value), tint: .white) { f in
+                levelRow(symbol: "tv", label: L("TV"), value: Double(softLevel.value), tint: .white) { f in
                     softLevel.value = Float(f)
                 } end: { f in
                     SoftwareVolume.shared.setLevel(Float(f)) { _ in }
@@ -370,12 +370,12 @@ struct ShelfPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: S(8)) {
             HStack {
-                Text(shelf.items.isEmpty ? "Étagère" : "\(shelf.items.count) fichier\(shelf.items.count > 1 ? "s" : "")")
+                Text(shelf.items.isEmpty ? L("Étagère") : "\(shelf.items.count) fichier\(shelf.items.count > 1 ? "s" : "")")
                     .font(.system(size: S(12), weight: .semibold))
                 Spacer()
                 if !shelf.items.isEmpty {
-                    PillButton(title: "AirDrop", symbol: "airplayaudio", color: Color(red: 0.35, green: 0.65, blue: 1)) { shelf.airDrop() }
-                    IconButton(symbol: "trash", size: S(11), color: .white.opacity(0.7), help: "Vider l'étagère") { shelf.clear() }
+                    PillButton(title: L("AirDrop"), symbol: "airplayaudio", color: Color(red: 0.35, green: 0.65, blue: 1)) { shelf.airDrop() }
+                    IconButton(symbol: "trash", size: S(11), color: .white.opacity(0.7), help: L("Vider l'étagère")) { shelf.clear() }
                 }
             }
             if shelf.items.isEmpty {
@@ -481,7 +481,7 @@ private struct PlaylistPickerView: View {
                             }
                         }
                         .buttonStyle(PressableStyle())
-                        .help("Ajouter à « \(p.name) »")
+                        .help(L("Ajouter à « {0} »", p.name))
                     }
                 }
             }

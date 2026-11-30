@@ -1,0 +1,4 @@
+"NSAppleEventsUsageDescription" = "Dynamic Island controlla Spotify, legge le schede di YouTube nel browser ed esegue i tuoi comandi rapidi di concentrazione.";
+"NSCalendarsFullAccessUsageDescription" = "Dynamic Island mostra i tuoi prossimi eventi del calendario.";
+"NSBluetoothAlwaysUsageDescription" = "Dynamic Island mostra la connessione degli AirPods e dei dispositivi Bluetooth, con la loro batteria.";
+"NSAudioCaptureUsageDescription" = "Dynamic Island applica un volume software al suono inviato alla TV o allo schermo HDMI, il cui volume macOS non può regolare.";

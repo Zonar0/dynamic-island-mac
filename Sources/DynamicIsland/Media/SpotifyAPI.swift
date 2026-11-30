@@ -15,9 +15,9 @@ enum SpotifyAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConnected: return "Spotify non connecté"
-        case .missingClientID: return "Client ID manquant"
-        case let .http(code, msg): return "HTTP \(code)\(msg.map { " – \($0)" } ?? "")"
+        case .notConnected: return L("Spotify non connecté")
+        case .missingClientID: return L("Client ID manquant")
+        case let .http(code, msg): return L("HTTP {0}{1}", code, msg.map { " – \($0)" } ?? "")
         }
     }
 }
@@ -74,7 +74,7 @@ final class SpotifyAPI: ObservableObject {
     // MARK: - Connexion
 
     func connect() {
-        guard !clientID.isEmpty else { status = "Renseignez d'abord le Client ID."; return }
+        guard !clientID.isEmpty else { status = L("Renseignez d'abord le Client ID."); return }
         let verifier = Self.randomString(64)
         let state = Self.randomString(16)
         pendingVerifier = verifier
@@ -85,12 +85,12 @@ final class SpotifyAPI: ObservableObject {
             Task { @MainActor in self?.handleCallback(params) }
         }
         do { try s.start() } catch {
-            status = "Impossible d'ouvrir le port \(Self.port) : \(error.localizedDescription)"
+            status = L("Impossible d'ouvrir le port {0} : {1}", Self.port, error.localizedDescription)
             return
         }
         server = s
         isAuthorizing = true
-        status = "Autorisez l'accès dans votre navigateur…"
+        status = L("Autorisez l'accès dans votre navigateur…")
 
         var c = URLComponents(string: "https://accounts.spotify.com/authorize")!
         c.queryItems = [
@@ -117,7 +117,7 @@ final class SpotifyAPI: ObservableObject {
         refreshToken = nil
         TokenStore.set(nil, for: "refresh_token")
         isConnected = false
-        status = "Déconnecté."
+        status = L("Déconnecté.")
         NotificationCenter.default.post(name: .spotifyAuthChanged, object: nil)
     }
 
@@ -125,12 +125,12 @@ final class SpotifyAPI: ObservableObject {
         server?.stop(); server = nil
         guard params["state"] == pendingState, let verifier = pendingVerifier else {
             isAuthorizing = false
-            status = "Réponse invalide (state)."
+            status = L("Réponse invalide (state).")
             return
         }
         if let error = params["error"] {
             isAuthorizing = false
-            status = "Autorisation refusée : \(error)"
+            status = L("Autorisation refusée : {0}", error)
             return
         }
         guard let code = params["code"] else { isAuthorizing = false; return }
@@ -145,10 +145,10 @@ final class SpotifyAPI: ObservableObject {
                 ])
                 applyToken(json)
                 isConnected = true
-                status = "Connecté à Spotify ✓"
+                status = L("Connecté à Spotify ✓")
                 NotificationCenter.default.post(name: .spotifyAuthChanged, object: nil)
             } catch {
-                status = "Échec de connexion : \(error.localizedDescription)"
+                status = L("Échec de connexion : {0}", error.localizedDescription)
             }
             isAuthorizing = false
             pendingVerifier = nil
@@ -197,7 +197,7 @@ final class SpotifyAPI: ObservableObject {
         } catch SpotifyAPIError.http(400, let msg) {
             // Jeton révoqué / expiré : on repasse à l'état déconnecté.
             disconnect()
-            status = "Session expirée, reconnectez-vous. \(msg ?? "")"
+            status = L("Session expirée, reconnectez-vous. {0}", msg ?? "")
             throw SpotifyAPIError.notConnected
         }
         guard let t = accessToken else { throw SpotifyAPIError.notConnected }
@@ -281,7 +281,7 @@ final class SpotifyAPI: ObservableObject {
     // MARK: - Utilitaires PKCE
 
     private static func randomString(_ length: Int) -> String {
-        let chars = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+        let chars = Array(L("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"))
         var bytes = [UInt8](repeating: 0, count: length)
         _ = SecRandomCopyBytes(kSecRandomDefault, length, &bytes)
         return String(bytes.map { chars[Int($0) % chars.count] })
@@ -339,7 +339,7 @@ final class LoopbackServer {
             guard parts.count >= 2,
                   let comps = URLComponents(string: "http://127.0.0.1" + parts[1]),
                   comps.path == "/callback" else {
-                self.respond(conn, status: "404 Not Found", body: "")
+                self.respond(conn, status: L("404 Not Found"), body: "")
                 return
             }
             var params: [String: String] = [:]
@@ -352,7 +352,7 @@ final class LoopbackServer {
             <h2>\(ok ? "Spotify est connecté à Dynamic Island" : "Connexion annulée")</h2>
             <p style="opacity:.6">Vous pouvez fermer cet onglet.</p></div></body></html>
             """
-            self.respond(conn, status: "200 OK", body: body)
+            self.respond(conn, status: L("200 OK"), body: body)
             self.handler(params)
         }
     }

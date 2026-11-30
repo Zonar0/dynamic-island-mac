@@ -19,18 +19,18 @@ enum ListeningMode: UInt8, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .off: return "Désactivé"
-        case .noiseCancellation: return "Réduction du bruit"
-        case .transparency: return "Transparence"
-        case .adaptive: return "Adaptatif"
+        case .off: return L("Désactivé")
+        case .noiseCancellation: return L("Réduction du bruit")
+        case .transparency: return L("Transparence")
+        case .adaptive: return L("Adaptatif")
         }
     }
     var shortLabel: String {
         switch self {
-        case .off: return "Off"
-        case .noiseCancellation: return "Réduction"
-        case .transparency: return "Transparence"
-        case .adaptive: return "Adaptatif"
+        case .off: return L("Off")
+        case .noiseCancellation: return L("Réduction")
+        case .transparency: return L("Transparence")
+        case .adaptive: return L("Adaptatif")
         }
     }
     var symbol: String {
@@ -113,7 +113,7 @@ final class AirPodsController: ObservableObject {
             return
         }
         // Nom de la sortie audio (celui du menu Son), plus fiable que le nom Bluetooth mis en cache.
-        let name = outputName.isEmpty ? (d.name ?? "AirPods") : outputName
+        let name = outputName.isEmpty ? (d.name ?? L("AirPods")) : outputName
         deviceName = name
         if let known = available[name], !known.isEmpty {
             supported = known
@@ -184,12 +184,12 @@ final class AirPodsController: ObservableObject {
                     self.busy = false
                     guard let r else {
                         self.mode = previous
-                        self.message = "Impossible d'ouvrir le menu Son (autorisation Accessibilité ?)"
+                        self.message = L("Impossible d'ouvrir le menu Son (autorisation Accessibilité ?)")
                         return
                     }
                     self.apply(r, device: name)
                     if r.current != newMode {
-                        self.message = "« \(newMode.label) » n'a pas pu être activé"
+                        self.message = L("« {0} » n'a pas pu être activé", newMode.label)
                     } else {
                         self.onModeChanged?(name, newMode)
                     }

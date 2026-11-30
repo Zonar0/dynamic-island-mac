@@ -27,7 +27,7 @@ struct ShuffleButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help(m.label + " — cliquer pour changer")
+        .help(m.label + L(" — cliquer pour changer"))
         .animation(.easeOut(duration: 0.2), value: m)
     }
 }
@@ -48,7 +48,7 @@ struct RepeatButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help(m.label + " — cliquer pour changer")
+        .help(m.label + L(" — cliquer pour changer"))
     }
 }
 
@@ -116,14 +116,14 @@ struct LyricsStage: View {
                         if np.source == .spotify {
                             ShuffleButton(mode: media.shuffle) { media.cycleShuffle() }
                         }
-                        IconButton(symbol: "backward.fill", size: S(14), help: "Précédent") { media.previous() }
+                        IconButton(symbol: "backward.fill", size: S(14), help: L("Précédent")) { media.previous() }
                         IconButton(symbol: np.isPlaying ? "pause.fill" : "play.fill", size: S(17),
-                                   help: np.isPlaying ? "Pause" : "Lecture") { media.togglePlayPause() }
-                        IconButton(symbol: "forward.fill", size: S(14), help: "Suivant") { media.next() }
+                                   help: np.isPlaying ? L("Pause") : L("Lecture")) { media.togglePlayPause() }
+                        IconButton(symbol: "forward.fill", size: S(14), help: L("Suivant")) { media.next() }
                         RepeatButton(mode: media.repeatMode) { media.cycleRepeat() }
                     }
                     .fixedSize()
-                    ExtraToggle(symbol: "quote.bubble.fill", active: true, help: "Fermer les paroles") {
+                    ExtraToggle(symbol: "quote.bubble.fill", active: true, help: L("Fermer les paroles")) {
                         withAnimation(IslandViewModel.spring) { vm.mediaExtra = nil }
                     }
                 }
@@ -159,12 +159,12 @@ private struct LyricsBody: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         case .instrumental:
-            stageMessage("music.note", "Morceau instrumental")
+            stageMessage("music.note", L("Morceau instrumental"))
         case .notFound:
-            stageMessage("text.badge.xmark", "Paroles introuvables pour ce titre")
+            stageMessage("text.badge.xmark", L("Paroles introuvables pour ce titre"))
         case nil:
             stageMessage(media.lyricsLoading ? "ellipsis" : "text.quote",
-                         media.lyricsLoading ? "Recherche des paroles…" : "Paroles désactivées dans les réglages")
+                         media.lyricsLoading ? L("Recherche des paroles…") : L("Paroles désactivées dans les réglages"))
         }
     }
 
@@ -257,14 +257,14 @@ struct LyricsOffsetControl: View {
     @ObservedObject var settings: AppSettings
     var body: some View {
         HStack(spacing: S(3)) {
-            StepButton(symbol: "minus", help: "Paroles en avance sur le son : les retarder") {
+            StepButton(symbol: "minus", help: L("Paroles en avance sur le son : les retarder")) {
                 settings.lyricsOffset = max(-3, ((settings.lyricsOffset - 0.1) * 10).rounded() / 10)
             }
             Text(String(format: "%+.1f s", settings.lyricsOffset))
                 .font(.system(size: S(9), weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.55))
                 .frame(width: S(36))
-            StepButton(symbol: "plus", help: "Paroles en retard sur le son : les avancer") {
+            StepButton(symbol: "plus", help: L("Paroles en retard sur le son : les avancer")) {
                 settings.lyricsOffset = min(3, ((settings.lyricsOffset + 0.1) * 10).rounded() / 10)
             }
         }

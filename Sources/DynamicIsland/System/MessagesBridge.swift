@@ -39,7 +39,7 @@ enum MessagesBridge {
             var err: NSDictionary?
             let r = NSAppleScript(source: source)?.executeAndReturnError(&err).stringValue
             if r == "ok" { completion(true, nil) }
-            else if r == "notfound" { completion(false, "Conversation « \(name) » introuvable dans Messages") }
+            else if r == "notfound" { completion(false, L("Conversation « {0} » introuvable dans Messages", name)) }
             else { completion(false, (err?[NSAppleScript.errorMessage] as? String) ?? "Envoi impossible") }
         }
     }
