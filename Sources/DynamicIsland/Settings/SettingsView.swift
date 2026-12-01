@@ -810,15 +810,13 @@ private struct AboutSettings: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .frame(width: 100, height: 100)
-                        .shadow(color: .purple.opacity(0.35), radius: 14, y: 6)
-                    Capsule().fill(.black).frame(width: 64, height: 20).offset(y: -24)
-                    EqualizerView(isPlaying: true, color: .white, height: 22, barCount: 5).offset(y: 12)
-                }
-                .padding(.top, 10)
+                // L'icône de l'app elle-même (Resources/AppIcon.icns), pour rester identique au Dock.
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 124, height: 124)
+                    .shadow(color: Color(red: 1, green: 0.4, blue: 0.5).opacity(0.25), radius: 16, y: 6)
+                    .padding(.top, 10)
                 VStack(spacing: 4) {
                     Text("Dynamic Island pour Mac").font(.system(size: 22, weight: .bold))
                     Text(L("Version {0} · build {1}", Bundle.main.object(forInfoDictionaryKey: L("CFBundleShortVersionString")) as? String ?? "", Bundle.main.object(forInfoDictionaryKey: L("CFBundleVersion")) as? String ?? "?"))
