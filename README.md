@@ -71,6 +71,12 @@ Written in Swift and SwiftUI, with no third-party dependencies. It builds with t
 - A settings window in the macOS System Settings style, with search.
 - **Localized** in English, French, Spanish, German and Italian, following the Mac's language.
 
+### Crash and debug log
+- If the app stopped unexpectedly, an alert in the island explains why at the next launch (crash, frozen interface, or forced quit), with a button to open the details.
+- **Settings › Log** lists the macOS crash reports in plain language (what happened, where in the code, whether a newer build already fixes it, and the log lines just before the crash), the interface hangs caught by a watchdog with the main-thread call stack, and the debug log with a level filter and search.
+- "Copy everything for diagnosis" gathers the version, recent crashes, hangs and the end of the log into one block of text to paste into a bug report.
+- The log lives in `~/Library/Logs/DynamicIsland/DynamicIsland.log` (2 MB, rotated). "Detailed log" adds technical messages for troubleshooting.
+
 <p align="center">
   <img src="docs/screenshots/theme-artwork.png" width="520" alt="Artwork theme">
 </p>
@@ -156,7 +162,7 @@ scripts/      Local code-signing setup
 docs/         Screenshots
 ```
 
-`DynamicIsland --snapshot <folder> --clean` renders every island state to PNG files. That's how the screenshots above were made.
+`DynamicIsland --snapshot <folder> --clean` renders every island state to PNG files. That's how the screenshots above were made. `--crash-test trap|exception|hang` triggers a test crash or a 9-second hang after 5 seconds, to check the crash log.
 
 ## Privacy
 

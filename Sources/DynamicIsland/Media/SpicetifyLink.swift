@@ -74,8 +74,11 @@ final class SpicetifyLink: ObservableObject {
             Task { @MainActor in
                 guard let self, let conn, conn === self.connection else { return }
                 switch state {
-                case .ready: self.connected = true
+                case .ready:
+                    self.connected = true
+                    DebugLog.info("Spicetify", "Extension Spotify connectée.")
                 case .failed, .cancelled:
+                    if self.connected { DebugLog.info("Spicetify", "Extension Spotify déconnectée.") }
                     self.connected = false
                     self.connection = nil
                 default: break

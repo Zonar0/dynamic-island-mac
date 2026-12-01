@@ -10,6 +10,7 @@ extension SettingsTab {
         case .stats: return L("Statistiques")
         case .notifications: return L("Notifications")
         case .hud: return L("Son et luminosité")
+        case .journal: return L("Journal")
         case .about: return L("À propos")
         }
     }
@@ -21,6 +22,7 @@ extension SettingsTab {
         case .stats: return L("Concentration et temps d'écoute")
         case .notifications: return L("Alertes, activités en direct et notifications des apps")
         case .hud: return L("Volume et luminosité dans l'île, écran externe")
+        case .journal: return L("Plantages, blocages et journal de débogage")
         case .about: return L("Version et informations")
         }
     }
@@ -32,6 +34,7 @@ extension SettingsTab {
         case .stats: return "chart.bar.fill"
         case .notifications: return "bell.badge.fill"
         case .hud: return "speaker.wave.2.fill"
+        case .journal: return "stethoscope"
         case .about: return "info.circle.fill"
         }
     }
@@ -43,6 +46,7 @@ extension SettingsTab {
         case .stats: return Color(red: 0.2, green: 0.75, blue: 0.45)
         case .notifications: return Color(red: 0.95, green: 0.27, blue: 0.27)
         case .hud: return Color(red: 0.25, green: 0.5, blue: 1)
+        case .journal: return Color(red: 0.4, green: 0.45, blue: 0.5)
         case .about: return Color(red: 0.45, green: 0.4, blue: 0.95)
         }
     }
@@ -98,7 +102,7 @@ struct SettingsView: View {
     private let groups: [(String, [SettingsTab])] = [
         (L("L'île"), [.general, .media, .timer]),
         (L("Alertes"), [.notifications, .hud]),
-        ("", [.stats, .about]),
+        ("", [.stats, .journal, .about]),
     ]
 
     var body: some View {
@@ -217,6 +221,7 @@ struct SettingsView: View {
         case .stats: StatsSettings(stats: StatsStore.shared)
         case .notifications: NotificationSettings(settings: settings, calendar: CalendarMonitor.shared)
         case .hud: HUDSettings(settings: settings, keysActive: keysActive)
+        case .journal: JournalSettings(settings: settings, journal: CrashJournal.shared)
         case .about: AboutSettings()
         }
     }

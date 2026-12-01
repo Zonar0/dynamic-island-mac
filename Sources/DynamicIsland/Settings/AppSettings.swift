@@ -84,7 +84,7 @@ enum IslandSizeMode: String, CaseIterable, Identifiable {
 }
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, media, timer, stats, notifications, hud, about
+    case general, media, timer, stats, notifications, hud, journal, about
     var id: String { rawValue }
 }
 
@@ -175,6 +175,9 @@ final class AppSettings: ObservableObject {
     @Published var listeningStats: Bool { didSet { d.set(listeningStats, forKey: "listeningStats") } }
     @Published var idleAnimation: IdleAnimation { didSet { d.set(idleAnimation.rawValue, forKey: "idleAnimation") } }
     @Published var chargeLimitAlert: Bool { didSet { d.set(chargeLimitAlert, forKey: "chargeLimitAlert") } }
+    /// Au lancement, explique dans l'île pourquoi la session précédente s'est arrêtée.
+    @Published var crashAlerts: Bool { didSet { d.set(crashAlerts, forKey: "crashAlerts") } }
+    @Published var debugLogVerbose: Bool { didSet { d.set(debugLogVerbose, forKey: "debugLogVerbose") } }
     @Published var haloEnabled: Bool { didSet { d.set(haloEnabled, forKey: "haloEnabled") } }
     @Published var haloIntensity: Double { didSet { d.set(haloIntensity, forKey: "haloIntensity") } }
     @Published var hideScreenshotThumbnail: Bool { didSet { d.set(hideScreenshotThumbnail, forKey: "hideScreenshotThumbnail") } }
@@ -240,6 +243,7 @@ final class AppSettings: ObservableObject {
             "avoidMenuBarItems": true,
             "otherAppsEnabled": true,
             "chargeLimitAlert": true,
+            "crashAlerts": true,
             "haloEnabled": true,
             "haloIntensity": 0.7,
             "hideScreenshotThumbnail": true,
@@ -315,6 +319,8 @@ final class AppSettings: ObservableObject {
         avoidMenuBarItems = d.bool(forKey: "avoidMenuBarItems")
         otherAppsEnabled = d.bool(forKey: "otherAppsEnabled")
         chargeLimitAlert = d.bool(forKey: "chargeLimitAlert")
+        crashAlerts = d.bool(forKey: "crashAlerts")
+        debugLogVerbose = d.bool(forKey: "debugLogVerbose")
         haloEnabled = d.bool(forKey: "haloEnabled")
         haloIntensity = d.double(forKey: "haloIntensity")
         hideScreenshotThumbnail = d.bool(forKey: "hideScreenshotThumbnail")
@@ -372,7 +378,7 @@ final class AppSettings: ObservableObject {
             do {
                 if newValue { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             } catch {
-                NSLog("DynamicIsland: launch at login error \(error)")
+                DebugLog.error("Réglages", "Ouverture au démarrage : \(error)")
             }
         }
     }

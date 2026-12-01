@@ -50,7 +50,8 @@ final class SystemNowPlaying {
             guard !data.isEmpty else { return }
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.consume(data) } }
         }
-        p.terminationHandler = { [weak self] _ in
+        p.terminationHandler = { [weak self] proc in
+            DebugLog.warn("ÀLécoute", "Le pont MediaRemote (perl) s'est arrêté (code \(proc.terminationStatus)).")
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self else { return }

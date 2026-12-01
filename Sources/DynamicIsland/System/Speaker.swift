@@ -40,10 +40,7 @@ final class Speaker {
     }
 
     private static func log(_ s: String) {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/DynamicIsland/speech.log")
-        let line = "\(Date()) \(s)\n"
-        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close() }
-        else { try? line.write(to: url, atomically: true, encoding: .utf8) }
+        DebugLog.debug("Voix", s)
     }
 
     func speak(app: String, title: String, body: String, force: Bool = false) {

@@ -618,7 +618,7 @@ final class MediaManager: ObservableObject {
                 likedCache[uri] = saved
                 if current?.id == uri { isLiked = saved }
             } catch {
-                NSLog("DynamicIsland: like check failed \(error)")
+                DebugLog.warn("Spotify", "Vérification du cœur impossible : \(error)")
             }
         }
     }

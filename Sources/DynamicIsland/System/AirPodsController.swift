@@ -82,10 +82,7 @@ final class AirPodsController: ObservableObject {
     }
 
     private func log(_ line: String) {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/DynamicIsland/airpods.log")
-        let entry = "\(Date()) \(line)\n"
-        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(entry.utf8)); try? h.close() }
-        else { try? entry.write(to: url, atomically: true, encoding: .utf8) }
+        DebugLog.debug("AirPods", line)
     }
 
     /// Cherche des écouteurs connectés à réduction de bruit / transparence **et utilisés comme sortie audio**.

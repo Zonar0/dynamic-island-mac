@@ -82,6 +82,7 @@ struct DynamicIslandMain {
             SnapshotRenderer.run(outputDir: CommandLine.arguments[i + 1])
             return
         }
+        DebugLog.beginSession()
         let d = AppDelegate()
         delegate = d
         app.delegate = d
@@ -118,6 +119,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         vm.openSettings = { [weak self] tab in self?.openSettings(tab) }
         vm.start()
+        for (name, label) in [(NSWorkspace.willSleepNotification, "Mise en veille"), (NSWorkspace.didWakeNotification, "Réveil")] {
+            NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: nil) { _ in DebugLog.info("Système", label) }
+        }
+        DebugLog.info("App", "Accessibilité : \(AXIsProcessTrusted() ? "autorisée" : "non autorisée")")
+        DebugLog.info("App", "Écrans : " + NSScreen.screens.map { "\($0.localizedName) \(Int($0.frame.width))×\(Int($0.frame.height))" }.joined(separator: ", "))
+        // Session précédente mal terminée : on l'explique dans l'île.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            CrashJournal.shared.checkPreviousSession { exit in self?.showLastExitAlert(exit) }
+        }
+        // Tests du journal : « --crash-test trap|exception|hang » (après 5 s).
+        if let i = CommandLine.arguments.firstIndex(of: "--crash-test"), i + 1 < CommandLine.arguments.count {
+            let kind = CommandLine.arguments[i + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                DebugLog.warn("Test", "Test du journal : \(kind)")
+                switch kind {
+                case "hang": Thread.sleep(forTimeInterval: 9)
+                case "exception": NSException(name: .invalidArgumentException, reason: "Test de plantage (exception)", userInfo: nil).raise()
+                case "background":
+                    DispatchQueue.global().async { MainActor.assumeIsolated { _ = 1 } }
+                default: fatalError("Test de plantage")
+                }
+            }
+        }
         // Diagnostic local : « com.dynamicisland.debug.expand » ouvre l'île (onglet donné) ou la referme (« close »).
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.dynamicisland.debug.expand"), object: nil, queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
@@ -179,6 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        DebugLog.endSession(reason: L("quitter"))
         ListeningStats.shared.save()
         // Retire l'atténuation logicielle éventuelle de l'écran externe.
         ExternalDisplayControl.restore()
@@ -640,6 +665,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func toggleTimer() { pomodoro.toggle() }
+    /// Explique dans l'île pourquoi la session précédente s'est arrêtée.
+    private func showLastExitAlert(_ exit: LastExit) {
+        guard settings.crashAlerts else { return }
+        let subtitle: String
+        switch exit {
+        case .clean: return
+        case .crash(let r):
+            subtitle = r.fixNote ?? [r.title, r.location].compactMap { $0 }.joined(separator: " · ")
+        case .hang:
+            subtitle = L("L'interface était bloquée quand l'app a été fermée")
+        case .unknown:
+            subtitle = L("Aucun rapport : fermeture forcée, redémarrage ou coupure du Mac")
+        }
+        let alert = IslandAlert(
+            id: "last-exit", title: exit.title, subtitle: subtitle,
+            symbol: "exclamationmark.triangle.fill", color: .orange,
+            actions: [
+                AlertAction(id: "details", title: L("Voir le journal"), symbol: "stethoscope", role: .primary) { [weak self] in
+                    self?.openSettings(.journal)
+                },
+                AlertAction(id: "ok", title: L("OK")) {},
+            ])
+        vm.showHUD(.alert(alert), value: 0, duration: 12)
+    }
+
     @objc private func openSettingsAction() { openSettings(nil) }
 
     // MARK: - Fenêtre de réglages

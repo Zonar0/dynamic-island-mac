@@ -54,6 +54,7 @@ final class Updater: ObservableObject {
         guard let source = candidateURL else { return }
         let destination = URL(fileURLWithPath: Bundle.main.bundlePath)
         status = L("Installation et redémarrage…")
+        DebugLog.info("Mise à jour", "Installation du nouveau build depuis \(source.path).")
         onWillRestart?()
         // Script détaché : attend la fermeture de l'app, remplace le bundle puis relance.
         let pid = ProcessInfo.processInfo.processIdentifier

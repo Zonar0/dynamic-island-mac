@@ -86,6 +86,7 @@ final class IslandHub {
     func rebuild() {
         updateBaseMetrics()
         let screens = targetScreens()
+        DebugLog.info("Écrans", "Îles sur : " + screens.map { "\($0.localizedName) \(Int($0.frame.width))×\(Int($0.frame.height))" }.joined(separator: ", "))
         let wanted = Set(screens.map(\.displayID))
         // Retire les îles des écrans disparus.
         for c in islands where !wanted.contains(c.displayID) { c.tearDown() }

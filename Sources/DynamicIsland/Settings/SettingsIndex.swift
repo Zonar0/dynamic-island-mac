@@ -21,6 +21,9 @@ enum SettingsIndex {
         "Préréglages de taille": "préréglage taille compacte grande",
         "Application": "démarrage login icône barre des menus quitter",
         "Mises à jour": "update version build",
+        "Plantages": "crash plantage bug erreur rapport quitte ferme débogage diagnostic",
+        "Journal de débogage": "log logs logs debug débogage console diagnostic",
+        "Blocages de l'interface": "freeze gel bloqué ne répond plus lent hang",
         "Sources": "spotify youtube apple music podcasts vlc deezer soundcloud twitch safari chrome javascript navigateur",
         "Affichage": "égaliseur visualiseur paroles lyrics pochette canvas couleur bannière titre",
         "Titres likés Spotify (cœur)": "like favoris cœur connexion compte",
@@ -166,5 +169,12 @@ enum SettingsIndex {
         Entry(label: "Enregistrer", tab: .general, section: "Préréglages de taille", isSection: false),
         Entry(label: "Nouveau préréglage…", tab: .general, section: "Préréglages de taille", isSection: false),
         Entry(label: "Activer pour Safari", tab: .media, section: "", isSection: false),
+        Entry(label: "Dernière fermeture", tab: .journal, section: "Dernière fermeture", isSection: true),
+        Entry(label: "Expliquer les plantages au lancement", tab: .journal, section: "Dernière fermeture", isSection: false),
+        Entry(label: "Plantages", tab: .journal, section: "Plantages", isSection: true),
+        Entry(label: "Blocages de l'interface", tab: .journal, section: "Blocages de l'interface", isSection: true),
+        Entry(label: "Journal de débogage", tab: .journal, section: "Journal de débogage", isSection: true),
+        Entry(label: "Journal détaillé", tab: .journal, section: "Journal de débogage", isSection: false),
+        Entry(label: "Tout copier pour le diagnostic", tab: .journal, section: "Journal de débogage", isSection: false),
     ]
 }

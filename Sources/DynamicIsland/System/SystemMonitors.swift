@@ -176,6 +176,13 @@ final class BluetoothMonitor: NSObject {
     private var lastAnnounced: [String: Date] = [:]
 
     @objc private func connected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        // IOBluetooth appelle ce sélecteur sur sa propre file (coordinatorQueue) : tout le reste de l'app
+        // (île, réglages) vit sur le fil principal. Y appeler l'île directement faisait planter l'app.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { self.connected(note, device: device) }
+            return
+        }
+        DebugLog.info("Bluetooth", "Connecté : \(device.name ?? "?") (classe \(device.deviceClassMajor))")
         device.register(forDisconnectNotification: self, selector: #selector(disconnected(_:device:)))
         // Au lancement, macOS signale tous les appareils déjà connectés : on les ignore.
         guard Date().timeIntervalSince(startDate) > 4 else { return }
@@ -198,6 +205,11 @@ final class BluetoothMonitor: NSObject {
     }
 
     @objc private func disconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { self.disconnected(note, device: device) }
+            return
+        }
+        DebugLog.info("Bluetooth", "Déconnecté : \(device.name ?? "?")")
         note.unregister()
         guard Self.kind(of: device) == .accessory else { return }
         onDisconnect?(device.name ?? L("Appareil Bluetooth"))

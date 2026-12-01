@@ -579,10 +579,7 @@ final class ScreenshotMonitor {
     func stop() { query?.stop(); query = nil }
 
     static func log(_ line: String) {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/DynamicIsland/screenshots.log")
-        let entry = "\(Date()) \(line)\n"
-        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(entry.utf8)); try? h.close() }
-        else { try? entry.write(to: url, atomically: true, encoding: .utf8) }
+        DebugLog.debug("Captures", line)
     }
 
     private func handle(_ items: [(String, Date)]) {
