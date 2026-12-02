@@ -445,7 +445,7 @@ struct TrackBannerView: View {
             Spacer(minLength: S(4))
             EqualizerView(isPlaying: true, color: media.tint, height: S(14))
         }
-        .padding(.top, vm.isNotch ? vm.compactHeight * 0.35 : 0)
+        .padding(.top, vm.hudContentTop)
     }
 }
 

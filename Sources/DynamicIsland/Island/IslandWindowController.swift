@@ -122,6 +122,13 @@ final class IslandWindowController {
 
     // MARK: - Écran
 
+    /// Encoche simulée pour tester sans MacBook à encoche (« largeur×hauteur » en points).
+    static var debugFakeNotch: CGSize? {
+        guard let s = UserDefaults.standard.string(forKey: "debugFakeNotch") else { return nil }
+        let p = s.lowercased().split(separator: "x").compactMap { Double($0) }
+        return p.count == 2 && p[0] > 0 && p[1] > 0 ? CGSize(width: p[0], height: p[1]) : nil
+    }
+
     static func builtInScreen() -> NSScreen? {
         NSScreen.screens.first { CGDisplayIsBuiltin($0.displayID) != 0 }
     }
@@ -158,8 +165,15 @@ final class IslandWindowController {
 
         if let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea, screen.safeAreaInsets.top > 0 {
             vm.physicalNotchWidth = max(0, right.minX - left.maxX) / zoom
+        } else if let fake = Self.debugFakeNotch {
+            // Diagnostic : simule une encoche matérielle (« defaults write com.dynamicisland.mac debugFakeNotch 185x32 »).
+            vm.physicalNotchWidth = fake.width / zoom
+            vm.compactHeight = fake.height / zoom
         } else {
             vm.physicalNotchWidth = 0
+        }
+        if vm.physicalNotchWidth > 0 {
+            DebugLog.debug("Écrans", "\(screen.localizedName) : encoche \(Int(vm.physicalNotchWidth * zoom))×\(Int(vm.compactHeight * zoom)) pt")
         }
         vm.screenWidth = f.width / zoom
         vm.objectWillChange.send()

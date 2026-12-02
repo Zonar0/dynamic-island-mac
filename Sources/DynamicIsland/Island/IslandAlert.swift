@@ -124,7 +124,7 @@ struct AlertHUDView: View {
                 }
             }
         }
-        .padding(.top, vm.isNotch ? vm.compactHeight * 0.35 : 0)
+        .padding(.top, vm.hudContentTop)
     }
 
     @ViewBuilder private var leading: some View {

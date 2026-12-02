@@ -89,7 +89,19 @@ final class IslandViewModel: ObservableObject {
 
     // MARK: - Dérivés
 
-    var isNotch: Bool { settings.style == .notch }
+    /// Écran avec une vraie encoche (MacBook Pro 14/16", MacBook Air M2 et suivants) : l'île l'épouse automatiquement.
+    var hasPhysicalNotch: Bool { physicalNotchWidth > 0 }
+    /// Sur un écran à encoche, le style « encoche » est imposé : une bulle sous l'encoche n'aurait pas de sens.
+    var isNotch: Bool { settings.style == .notch || hasPhysicalNotch }
+
+    /// Décalage vertical du contenu des HUD et alertes : sous l'encoche matérielle (rien n'y est visible),
+    /// ou légèrement abaissé dans l'encoche dessinée.
+    var hudContentTop: CGFloat {
+        if hasPhysicalNotch { return compactHeight + S(2) }
+        return isNotch ? compactHeight * 0.35 : 0
+    }
+    /// Hauteur ajoutée aux HUD et alertes pour que leur contenu passe sous l'encoche matérielle.
+    private var physicalNotchExtra: CGFloat { hasPhysicalNotch ? compactHeight * 0.65 + S(2) : 0 }
 
     /// Fond de l'île selon le thème choisi.
     var backgroundColor: Color {
@@ -176,11 +188,16 @@ final class IslandViewModel: ObservableObject {
 
     /// Hauteur de l'en-tête (onglets) de l'île ouverte : au moins la barre des menus, mais jamais
     /// plus petite que les onglets mis à l'échelle (sinon ils touchent le bord de l'écran en mode encoche).
-    var expandedHeaderHeight: CGFloat { isNotch ? max(compactHeight, S(32)) : S(22) }
+    /// Avec une encoche matérielle, les onglets passent sous l'encoche (sinon leur milieu serait caché).
+    var expandedHeaderHeight: CGFloat {
+        if hasPhysicalNotch { return compactHeight + S(28) }
+        return isNotch ? max(compactHeight, S(32)) : S(22)
+    }
 
-    /// Largeur minimale de l'encoche dessinée (couvre l'encoche physique s'il y en a une).
+    /// Largeur minimale de l'encoche dessinée. Avec une encoche matérielle : exactement sa largeur
+    /// (le corps de la forme = largeur − 2 × évasement de 6 pt), pour qu'au repos l'île se confonde avec elle.
     private var minNotch: CGFloat {
-        physicalNotchWidth > 0 ? max(physicalNotchWidth + S(20), Wd(190)) : Wd(190)
+        hasPhysicalNotch ? physicalNotchWidth + 2 * 6 + 2 : Wd(190)
     }
 
     var size: CGSize {
@@ -195,14 +212,15 @@ final class IslandViewModel: ObservableObject {
             if case .alert(let a) = hud.kind, a.isRich {
                 // Alerte avec boutons / champ de réponse / vignette : un peu plus grande.
                 return CGSize(width: min(isNotch ? max(Wd(400), minNotch + S(80)) : Wd(380), screenWidth - 16),
-                              height: isNotch ? h + S(62) : S(88))
+                              height: isNotch ? h + S(62) + physicalNotchExtra : S(88))
             }
             if hud.isMessage {
                 return CGSize(width: min(isNotch ? max(Wd(360), minNotch + S(60)) : Wd(340), screenWidth - 16),
-                              height: isNotch ? h + S(26) : S(52))
+                              height: isNotch ? h + S(26) + physicalNotchExtra : S(52))
             }
+            // Volume / luminosité : sous une encoche matérielle, la barre passe en dessous.
             return CGSize(width: min(isNotch ? max(Wd(320), minNotch + S(60)) : Wd(290), screenWidth - 16),
-                          height: isNotch ? h : S(34))
+                          height: hasPhysicalNotch ? h + S(30) : (isNotch ? h : S(34)))
         }
         if isExpanded {
             // Paroles grand format.
@@ -225,6 +243,7 @@ final class IslandViewModel: ObservableObject {
     /// Taille de l'île compacte (indépendante de l'état ouvert / HUD) : le contenu compact s'y tient
     /// pendant les animations, sans grossir quand l'île s'ouvre.
     var compactSize: CGSize {
+        if hasPhysicalNotch { return physicalNotchCompactSize }
         let h = baseHeight
         var w: CGFloat
         var minimum: CGFloat
@@ -258,6 +277,29 @@ final class IslandViewModel: ObservableObject {
             w = min(w, max(minimum, maxCompactWidth))
         }
         return CGSize(width: w, height: height)
+    }
+
+    /// Île compacte autour d'une encoche matérielle : rien ne doit être dessiné sous l'encoche, donc le contenu
+    /// va dans deux « oreilles » de part et d'autre, de même largeur (l'île reste centrée sur l'encoche).
+    private var physicalNotchCompactSize: CGSize {
+        let h = baseHeight
+        let gap = S(8)
+        // Côté gauche : pochette, icône du minuteur ou anneau de charge.
+        var left: CGFloat = 0
+        if media.current != nil { left = max(14, h - 7) }
+        else if pomodoro.isActive { left = h * 0.5 }
+        else if showsCharging { left = max(16, h * 0.72) }
+        // Côté droit : chrono, charge, activités en direct, égaliseur.
+        var right: [CGFloat] = []
+        if pomodoro.isActive && (media.current == nil || settings.showTimerInCompact) { right.append(S(58)) }
+        if showsCharging { right.append(hasActivity ? max(14, h * 0.6) : S(62)) }
+        for item in liveActivities { right.append(item == .recording ? S(48) : max(14, h * 0.6)) }
+        if media.current != nil && settings.showEqualizer { right.append(S(18)) }
+        let rightWidth = right.reduce(0, +) + gap * CGFloat(max(0, right.count - 1))
+        let content = max(left, rightWidth)
+        guard content > 0 else { return CGSize(width: minNotch, height: h) }   // au repos : exactement l'encoche
+        let ear = content + S(10) + 6 + S(6)      // marge intérieure + évasement + écart avec l'encoche
+        return CGSize(width: physicalNotchWidth + 2 * ear, height: h)
     }
 
     // MARK: - Actions

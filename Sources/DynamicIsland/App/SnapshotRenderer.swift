@@ -11,6 +11,11 @@ enum SnapshotRenderer {
         let pomodoro = PomodoroTimer(settings: settings)
         let vm = IslandViewModel(settings: settings, media: media, pomodoro: pomodoro)
         vm.compactHeight = 30
+        // Encoche simulée (defaults debugFakeNotch) : rend les états comme sur un MacBook à encoche.
+        if let fake = IslandWindowController.debugFakeNotch {
+            vm.physicalNotchWidth = fake.width
+            vm.compactHeight = fake.height
+        }
         let savedStyle = settings.style
         // Mode « images propres » (README) : sans les vues AppKit (halo, égaliseur), que ImageRenderer ne sait pas dessiner.
         let clean = ProcessInfo.processInfo.environment["DI_CLEAN_SNAPSHOTS"] == "1" || CommandLine.arguments.contains("--clean")

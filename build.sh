@@ -2,14 +2,17 @@
 # Compile Dynamic Island et crée DynamicIsland.app
 #   ./build.sh            → build/DynamicIsland.app
 #   ./build.sh --install  → copie aussi dans /Applications et (re)lance l'app
+#   ./build.sh --release  → build/release/DynamicIsland.app + zip à publier (sans chemin local, sans mise à jour auto)
 # L'app installée surveille build/ : un nouveau build y est détecté et installé automatiquement.
 set -euo pipefail
 cd "$(dirname "$0")"
 SRC_DIR="$(pwd)"
 
+MODE="${1:-}"
 APP="build/DynamicIsland.app"
+[[ "$MODE" == "--release" ]] && APP="build/release/DynamicIsland.app"
 BUNDLE_ID="com.dynamicisland.mac"
-VERSION="1.3"
+VERSION="1.4"
 BUILD_NUMBER="$(date +%Y%m%d%H%M)"
 SIGN_ID="DynamicIsland Local Signing"
 
@@ -34,6 +37,10 @@ clang -dynamiclib -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=14.0 -framewor
     -o "$STAGE/Contents/Resources/libDINowPlaying.dylib" helpers/NowPlayingBridge.m
 cp helpers/nowplaying.pl "$STAGE/Contents/Resources/nowplaying.pl"
 
+# Dossier des sources (mise à jour automatique sur la machine de développement) : jamais dans une release publiée.
+SOURCE_KEY="    <key>DISourceDirectory</key><string>${SRC_DIR}</string>"
+[[ "$MODE" == "--release" ]] && SOURCE_KEY=""
+
 cat > "$STAGE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -50,7 +57,7 @@ cat > "$STAGE/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>${VERSION}</string>
     <key>CFBundleVersion</key><string>${BUILD_NUMBER}</string>
-    <key>DISourceDirectory</key><string>${SRC_DIR}</string>
+${SOURCE_KEY}
     <key>LSMinimumSystemVersion</key><string>14.2</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
@@ -75,11 +82,19 @@ else
 fi
 
 # Remplacement atomique (l'app installée peut surveiller ce dossier).
+mkdir -p "$(dirname "$APP")"
 rm -rf "$APP"
 mv "$STAGE" "$APP"
 rm -rf build/.staging
 
-if [[ "${1:-}" == "--install" ]]; then
+if [[ "$MODE" == "--release" ]]; then
+    ZIP="build/release/DynamicIsland-${VERSION}.zip"
+    rm -f "$ZIP"
+    ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+    echo "▸ Archive : $ZIP ($(du -h "$ZIP" | cut -f1))"
+fi
+
+if [[ "$MODE" == "--install" ]]; then
     echo "▸ Installation dans /Applications…"
     pkill -x DynamicIsland 2>/dev/null || true
     sleep 0.5

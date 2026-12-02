@@ -11,6 +11,11 @@ Written in Swift and SwiftUI, with no third-party dependencies. It builds with t
 
 > The interface follows your Mac's language: **English, French, Spanish, German and Italian** (English for any other language).
 
+> [!IMPORTANT]
+> **Permissions and privacy.** To work, Dynamic Island asks macOS for several permissions (Accessibility, Automation, audio recording, Bluetooth, Calendars, Desktop and Downloads folders). They let it read what is shown on screen and drive system menus. They are all optional, and each feature works only with the ones you grant.
+>
+> **Your data stays on your Mac.** Settings, statistics and tokens are saved locally in `~/Library/Application Support/DynamicIsland/` and `~/Library/Logs/DynamicIsland/`. **There is no server**: no backend, no account, no analytics, no telemetry, and nothing is ever sent to the developer. The only network requests go straight from your Mac to public services, and only for the features you use: [LRCLIB](https://lrclib.net) for lyrics, the Spotify Web API if you connect your account, and YouTube thumbnails.
+
 ---
 
 ## Features
@@ -67,6 +72,7 @@ Written in Swift and SwiftUI, with no third-party dependencies. It builds with t
 ### Customization
 - **Notch** or **bubble** style with a smooth morph between them; position left / center / right.
 - Themes (black, artwork color, graphite, midnight, custom), accent color, idle animations, haptics, UI sounds.
+- **Fits the notch automatically** on MacBooks that have one (MacBook Pro 14"/16", MacBook Air M2 and later): the island wraps around the camera housing and never draws anything under it.
 - **Works on every connected display**, with one island per screen. Size is automatic (based on each screen) or manual (width and height), with **size presets remembered per display** and right-click to switch. On small screens the island shrinks so it never covers menu-bar items.
 - A settings window in the macOS System Settings style, with search.
 - **Localized** in English, French, Spanish, German and Italian, following the Mac's language.
@@ -101,6 +107,15 @@ The app only talks to Spotify and the browser while they're actually playing, an
 - macOS 14.2 or later (developed on macOS 27, Apple Silicon)
 - Xcode **Command Line Tools** (`xcode-select --install`). Full Xcode isn't needed.
 - Optional: the Spotify desktop app, [Spicetify](https://spicetify.app) (for Smart Shuffle, repeat-one and Canvas), and a Spotify Web API app (for the Liked Songs heart and the queue)
+
+## Download
+
+1. Download **`DynamicIsland-x.y.zip`** from the [latest release](https://github.com/Zonar0/dynamic-island-mac/releases/latest).
+2. Unzip it and move **DynamicIsland.app** to your **Applications** folder.
+3. Open it. The app isn't notarized by Apple (it's a free, independent project), so macOS blocks it the first time: open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. On older macOS versions you can also right-click the app and choose **Open**.
+4. Grant the permissions you want when macOS asks (see [Permissions](#permissions)).
+
+Requires an **Apple Silicon** Mac (M1 or later) with **macOS 14.2** or later. On a MacBook with a notch, the island fits around the notch automatically.
 
 ## Build and install
 
@@ -179,7 +194,7 @@ docs/         Screenshots
 
 ## Privacy
 
-Everything stays on your Mac. The only network requests are to Spotify's Web API (if you connect it), to LRCLIB (lyrics lookups) and to load artwork. Notifications are read on screen and never stored.
+Everything stays on your Mac, and there is no server behind the app: no account, no analytics, no telemetry. The only network requests go directly to Spotify's Web API (if you connect it), to LRCLIB (lyrics lookups) and to load artwork. Notifications are read on screen and never stored. The debug log (Settings › Log) is a local file that is only shared if you copy it yourself.
 
 ## Notes and limitations
 
