@@ -18,7 +18,8 @@ struct LiveActivityIcons: View {
                     Circle().fill(Color.orange).frame(width: S(7), height: S(7))
                         .help("Micro utilisé")
                 case .download:
-                    DownloadRing(fraction: downloads.overallFraction, diameter: max(13, height * 0.52))
+                    // même taille que l'anneau de charge (ChargingBadge .bolt) pour qu'ils s'alignent côte à côte
+                    DownloadRing(fraction: downloads.overallFraction, diameter: max(14, height * 0.6))
                         .help(downloads.items.map(\.name).joined(separator: ", "))
                 case .recording:
                     RecordingBadge(startedAt: RecordingMonitor.shared.startedAt ?? Date(), height: height)
@@ -62,7 +63,7 @@ struct DownloadRing: View {
     @StateObject private var spin = UIBox(false)
 
     var body: some View {
-        let line = max(1.6, diameter * 0.13)
+        let line = max(1.8, diameter * 0.11)      // mêmes proportions que ChargingRing
         ZStack {
             Circle().stroke(Color.blue.opacity(0.25), lineWidth: line)
             Circle()
@@ -72,7 +73,7 @@ struct DownloadRing: View {
                 .animation(fraction == nil ? .linear(duration: 1).repeatForever(autoreverses: false) : .easeInOut(duration: 0.4),
                            value: fraction == nil ? (spin.value ? 1 : 0) : fraction ?? 0)
             Image(systemName: "arrow.down")
-                .font(.system(size: diameter * 0.45, weight: .bold))
+                .font(.system(size: diameter * 0.5, weight: .bold))
                 .foregroundStyle(Color.blue)
         }
         .frame(width: diameter, height: diameter)
