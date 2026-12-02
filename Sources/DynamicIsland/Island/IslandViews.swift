@@ -116,9 +116,9 @@ struct CompactView: View {
                     .transition(.scale.combined(with: .opacity))
             }
             // Encoche matérielle : rien ne doit être dessiné dessous (le contenu reste dans les « oreilles »).
-            Spacer(minLength: vm.hasPhysicalNotch ? vm.physicalNotchWidth + S(12) : S(4))
+            Spacer(minLength: vm.fitsHardwareNotch ? vm.physicalNotchWidth + S(12) : S(4))
             // Rien en cours : petite animation au centre (invisible sous une encoche matérielle).
-            if !vm.hasActivity && !vm.showsCharging && settings.idleAnimation != .none && !vm.hasPhysicalNotch {
+            if !vm.hasActivity && !vm.showsCharging && settings.idleAnimation != .none && !vm.fitsHardwareNotch {
                 IdleAnimationView(style: settings.idleAnimation, height: h, color: settings.accentColor == .white ? Color(white: 0.85) : settings.accentColor)
                     .transition(.opacity)
                 Spacer(minLength: S(4))
@@ -217,7 +217,7 @@ struct ExpandedView: View {
                 }
             }
             // Sous une encoche matérielle, les onglets se placent en bas de la bande, juste sous l'encoche.
-            .frame(height: vm.expandedHeaderHeight, alignment: vm.hasPhysicalNotch ? .bottom : .center)
+            .frame(height: vm.expandedHeaderHeight, alignment: vm.fitsHardwareNotch ? .bottom : .center)
 
             Group {
                 switch vm.tab {
@@ -537,7 +537,7 @@ struct HUDView: View {
                 .frame(width: S(26), alignment: .trailing)
         }
         // Encoche matérielle : la barre s'affiche sous l'encoche, sinon son milieu serait caché.
-        .padding(.top, vm.hasPhysicalNotch ? vm.hudContentTop : 0)
+        .padding(.top, vm.fitsHardwareNotch ? vm.hudContentTop : 0)
     }
 
     private func volumeSymbol(_ v: Double, muted: Bool) -> String {

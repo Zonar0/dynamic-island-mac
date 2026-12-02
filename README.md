@@ -110,12 +110,16 @@ The app only talks to Spotify and the browser while they're actually playing, an
 
 ## Download
 
-1. Download **`DynamicIsland-x.y.zip`** from the [latest release](https://github.com/Zonar0/dynamic-island-mac/releases/latest).
+1. Download **`DynamicIsland-x.y.z.zip`** from the [latest release](https://github.com/Zonar0/dynamic-island-mac/releases/latest).
 2. Unzip it and move **DynamicIsland.app** to your **Applications** folder.
 3. Open it. The app isn't notarized by Apple (it's a free, independent project), so macOS blocks it the first time: open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. On older macOS versions you can also right-click the app and choose **Open**.
+   If macOS still refuses to open it, run this once in Terminal, then open the app again:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/DynamicIsland.app
+   ```
 4. Grant the permissions you want when macOS asks (see [Permissions](#permissions)).
 
-Requires an **Apple Silicon** Mac (M1 or later) with **macOS 14.2** or later. On a MacBook with a notch, the island fits around the notch automatically.
+Requires an **Apple Silicon** Mac (M1 or later) with **macOS 14.2** or later. On a MacBook with a notch, the island fits around the notch automatically (notch style), or sits just below it (bubble style).
 
 ## Build and install
 

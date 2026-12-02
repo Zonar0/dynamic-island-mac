@@ -131,19 +131,34 @@ final class DownloadMonitor: ObservableObject {
         return known.isEmpty ? nil : known.reduce(0, +) / Double(known.count)
     }
 
+    private var starting = false
+
     func start() {
-        guard source == nil else { return }
-        let fd = open(folder.path, O_EVTONLY)
-        guard fd >= 0 else { return }
-        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
-        s.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.scan() } }
-        s.setCancelHandler { close(fd) }
-        s.resume()
-        source = s
-        scan()
+        guard source == nil, !starting else { return }
+        starting = true
+        let path = folder.path
+        // Premier accès au dossier Téléchargements : macOS peut afficher une demande d'autorisation, et `open`
+        // attend la réponse. Fait sur le fil principal, ça figeait l'app au premier lancement (« ne répond pas »).
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let fd = open(path, O_EVTONLY)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self, self.starting else { if fd >= 0 { close(fd) }; return }
+                    self.starting = false
+                    guard fd >= 0 else { DebugLog.warn("Téléchargements", "Dossier inaccessible (autorisation refusée ?)"); return }
+                    let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
+                    s.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.scan() } }
+                    s.setCancelHandler { close(fd) }
+                    s.resume()
+                    self.source = s
+                    self.scan()
+                }
+            }
+        }
     }
 
     func stop() {
+        starting = false
         source?.cancel(); source = nil
         timer?.invalidate(); timer = nil
         items = []

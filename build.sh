@@ -12,7 +12,7 @@ MODE="${1:-}"
 APP="build/DynamicIsland.app"
 [[ "$MODE" == "--release" ]] && APP="build/release/DynamicIsland.app"
 BUNDLE_ID="com.dynamicisland.mac"
-VERSION="1.4"
+VERSION="1.4.1"
 BUILD_NUMBER="$(date +%Y%m%d%H%M)"
 SIGN_ID="DynamicIsland Local Signing"
 

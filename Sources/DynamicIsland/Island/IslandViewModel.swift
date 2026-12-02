@@ -89,19 +89,21 @@ final class IslandViewModel: ObservableObject {
 
     // MARK: - Dérivés
 
-    /// Écran avec une vraie encoche (MacBook Pro 14/16", MacBook Air M2 et suivants) : l'île l'épouse automatiquement.
+    /// Écran avec une vraie encoche (MacBook Pro 14/16", MacBook Air M2 et suivants).
     var hasPhysicalNotch: Bool { physicalNotchWidth > 0 }
-    /// Sur un écran à encoche, le style « encoche » est imposé : une bulle sous l'encoche n'aurait pas de sens.
-    var isNotch: Bool { settings.style == .notch || hasPhysicalNotch }
+    var isNotch: Bool { settings.style == .notch }
+    /// Style « encoche » sur un écran à encoche : l'île épouse l'encoche matérielle (rien n'est dessiné dessous).
+    /// En style « bulle », la bulle se place simplement sous l'encoche.
+    var fitsHardwareNotch: Bool { hasPhysicalNotch && isNotch }
 
     /// Décalage vertical du contenu des HUD et alertes : sous l'encoche matérielle (rien n'y est visible),
     /// ou légèrement abaissé dans l'encoche dessinée.
     var hudContentTop: CGFloat {
-        if hasPhysicalNotch { return compactHeight + S(2) }
+        if fitsHardwareNotch { return compactHeight + S(2) }
         return isNotch ? compactHeight * 0.35 : 0
     }
     /// Hauteur ajoutée aux HUD et alertes pour que leur contenu passe sous l'encoche matérielle.
-    private var physicalNotchExtra: CGFloat { hasPhysicalNotch ? compactHeight * 0.65 + S(2) : 0 }
+    private var physicalNotchExtra: CGFloat { fitsHardwareNotch ? compactHeight * 0.65 + S(2) : 0 }
 
     /// Fond de l'île selon le thème choisi.
     var backgroundColor: Color {
@@ -150,11 +152,16 @@ final class IslandViewModel: ObservableObject {
     var isVisible: Bool { !(hiddenForFullscreen && hud == nil) }
 
     var baseHeight: CGFloat { isNotch ? compactHeight : S(32) }
-    var topOffset: CGFloat { isNotch ? 0 : (topOffsetOverride ?? CGFloat(settings.bubbleTopOffset)) }
+    var topOffset: CGFloat {
+        if isNotch { return 0 }
+        let wanted = topOffsetOverride ?? CGFloat(settings.bubbleTopOffset)
+        // Bulle sur un écran à encoche : juste sous l'encoche, jamais derrière.
+        return hasPhysicalNotch ? max(wanted, compactHeight + S(6)) : wanted
+    }
 
     /// Île masquée car rien n'est en cours (option « Masquer quand rien n'est en cours »).
     var isIdleHidden: Bool {
-        settings.hideWhenIdle && physicalNotchWidth == 0 && !hasActivity && !showsCharging && hud == nil && !isExpanded
+        settings.hideWhenIdle && !fitsHardwareNotch && !hasActivity && !showsCharging && hud == nil && !isExpanded
     }
 
     /// Rayon de l'évasement concave en haut (encoche uniquement).
@@ -190,14 +197,14 @@ final class IslandViewModel: ObservableObject {
     /// plus petite que les onglets mis à l'échelle (sinon ils touchent le bord de l'écran en mode encoche).
     /// Avec une encoche matérielle, les onglets passent sous l'encoche (sinon leur milieu serait caché).
     var expandedHeaderHeight: CGFloat {
-        if hasPhysicalNotch { return compactHeight + S(28) }
+        if fitsHardwareNotch { return compactHeight + S(28) }
         return isNotch ? max(compactHeight, S(32)) : S(22)
     }
 
     /// Largeur minimale de l'encoche dessinée. Avec une encoche matérielle : exactement sa largeur
     /// (le corps de la forme = largeur − 2 × évasement de 6 pt), pour qu'au repos l'île se confonde avec elle.
     private var minNotch: CGFloat {
-        hasPhysicalNotch ? physicalNotchWidth + 2 * 6 + 2 : Wd(190)
+        fitsHardwareNotch ? physicalNotchWidth + 2 * 6 + 2 : Wd(190)
     }
 
     var size: CGSize {
@@ -220,7 +227,7 @@ final class IslandViewModel: ObservableObject {
             }
             // Volume / luminosité : sous une encoche matérielle, la barre passe en dessous.
             return CGSize(width: min(isNotch ? max(Wd(320), minNotch + S(60)) : Wd(290), screenWidth - 16),
-                          height: hasPhysicalNotch ? h + S(30) : (isNotch ? h : S(34)))
+                          height: fitsHardwareNotch ? h + S(30) : (isNotch ? h : S(34)))
         }
         if isExpanded {
             // Paroles grand format.
@@ -243,7 +250,7 @@ final class IslandViewModel: ObservableObject {
     /// Taille de l'île compacte (indépendante de l'état ouvert / HUD) : le contenu compact s'y tient
     /// pendant les animations, sans grossir quand l'île s'ouvre.
     var compactSize: CGSize {
-        if hasPhysicalNotch { return physicalNotchCompactSize }
+        if fitsHardwareNotch { return physicalNotchCompactSize }
         let h = baseHeight
         var w: CGFloat
         var minimum: CGFloat
